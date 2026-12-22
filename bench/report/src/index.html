@@ -516,12 +516,16 @@
               <h2 class="lead-title" id="google-sdk-case-title">Google Python SDK migration</h2>
               <p class="lead-case-text">
                 Task <code>43-google-genai-python-module-move</code> asks an agent to migrate <code>src/app.py</code>
-                after Google moved <code>Client</code> from <code>google.generativeai</code> to
-                <code>google.genai</code>. With no help, two of five models passed (Claude Sonnet 5.5 and DeepSeek
-                V4.1 Flash). When I added the legacy quickstart snippet that still sits in old docs and cached RAG
-                indexes (<code>from google.generativeai import Client</code>), all five models failed, including both
-                that had just solved it unaided. With a one-line structured fix (<code>move_import</code>), all five
-                passed.
+                after Google moved from <code>google.generativeai</code> to <code>google.genai</code>. With no help,
+                two of five models passed (Claude Sonnet 5.5 and DeepSeek V4.1 Flash). When I added a synthetic
+                outdated migration reference pointing at the deprecated module (<code>from google.generativeai import
+                Client</code>), all five models failed, including both that had just solved it unaided. With a one-line
+                structured fix (<code>move_import</code>), all five passed.
+              </p>
+              <p class="lead-case-text">
+                Across 250 tasks, outdated documentation helped on 46, hurt on 38, and made no difference to the number
+                of models passing on the remaining 166. Overall, it improved accuracy slightly, from 73.0% to 74.9%.
+                What interested me was where it made things worse.
               </p>
             </div>
             <div class="lead-case-table-wrap">
@@ -690,8 +694,10 @@
             <p>
               The Google Python SDK run at the top of this page is not an isolated fluke. On
               <code>43-google-genai-python-module-move</code>, Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew the
-              migration on their own, yet trusted the lagging snippet
-              (<code>from google.generativeai import Client</code>) and failed when it was placed in context.
+              migration on their own, yet trusted that synthetic outdated reference
+              (<code>from google.generativeai import Client</code>) and failed when it was placed in context. Across
+              all 250 tasks, stale docs helped on 46 tasks, hurt on 38, and left 166 unchanged (lifting pooled accuracy
+              only slightly, from 73.0% to 74.9%).
             </p>
             <p>
               On another task, <code>01-anthropic-temperature-removal</code>, DeepSeek V4.1 Flash burned 26 turns and
