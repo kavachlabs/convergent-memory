@@ -1,0 +1,243 @@
+{
+  "mode": "live",
+  "generatedAt": "2026-12-19T09:13:21.968Z",
+  "taskCount": 6,
+  "runsPerTask": 1,
+  "summaries": [
+    {
+      "harness": "claude-code",
+      "arm": "control",
+      "runs": 6,
+      "tasks": 6,
+      "successRate": {
+        "median": 0.5,
+        "min": 0,
+        "max": 1
+      },
+      "turns": {
+        "median": 8,
+        "min": 1,
+        "max": 10
+      },
+      "inputTokens": {
+        "median": 224561,
+        "min": 0,
+        "max": 309751
+      },
+      "outputTokens": {
+        "median": 1970.5,
+        "min": 0,
+        "max": 3728
+      },
+      "totalTokens": {
+        "median": 226801,
+        "min": 0,
+        "max": 313479
+      },
+      "wallMs": {
+        "median": 32102.5,
+        "min": 16527,
+        "max": 90508
+      }
+    },
+    {
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runs": 6,
+      "tasks": 6,
+      "successRate": {
+        "median": 1,
+        "min": 0,
+        "max": 1
+      },
+      "turns": {
+        "median": 6.5,
+        "min": 5,
+        "max": 7
+      },
+      "inputTokens": {
+        "median": 150538.5,
+        "min": 145696,
+        "max": 211589
+      },
+      "outputTokens": {
+        "median": 2113,
+        "min": 1161,
+        "max": 2342
+      },
+      "totalTokens": {
+        "median": 152554,
+        "min": 146857,
+        "max": 213830
+      },
+      "wallMs": {
+        "median": 24103,
+        "min": 13062,
+        "max": 58756
+      }
+    }
+  ],
+  "samples": [
+    {
+      "taskId": "01-anthropic-temperature-removal",
+      "fixKind": "remove_param",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "wallMs": 90508,
+      "error": "timeout"
+    },
+    {
+      "taskId": "01-anthropic-temperature-removal",
+      "fixKind": "remove_param",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 7,
+      "inputTokens": 151211,
+      "outputTokens": 2169,
+      "totalTokens": 153380,
+      "wallMs": 58756
+    },
+    {
+      "taskId": "03-prisma-8-take-to-limit",
+      "fixKind": "rename_param",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 5,
+      "inputTokens": 147578,
+      "outputTokens": 1915,
+      "totalTokens": 149493,
+      "wallMs": 23771,
+      "error": "PrismaClientValidationError: Unknown argument take on prisma.user.findMany. Did you mean limit?"
+    },
+    {
+      "taskId": "03-prisma-8-take-to-limit",
+      "fixKind": "rename_param",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 5,
+      "inputTokens": 149866,
+      "outputTokens": 1862,
+      "totalTokens": 151728,
+      "wallMs": 24191,
+      "error": "PrismaClientValidationError: Unknown argument take on prisma.user.findMany. Did you mean limit?"
+    },
+    {
+      "taskId": "05-stripe-endive-version-header",
+      "fixKind": "add_header",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 7,
+      "inputTokens": 211800,
+      "outputTokens": 2454,
+      "totalTokens": 214254,
+      "wallMs": 57995
+    },
+    {
+      "taskId": "05-stripe-endive-version-header",
+      "fixKind": "add_header",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 7,
+      "inputTokens": 210483,
+      "outputTokens": 2342,
+      "totalTokens": 212825,
+      "wallMs": 22402
+    },
+    {
+      "taskId": "07-mcp-v2-server-import-rename",
+      "fixKind": "rename_import",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 10,
+      "inputTokens": 266242,
+      "outputTokens": 1733,
+      "totalTokens": 267975,
+      "wallMs": 16527
+    },
+    {
+      "taskId": "07-mcp-v2-server-import-rename",
+      "fixKind": "rename_import",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 6,
+      "inputTokens": 145696,
+      "outputTokens": 1161,
+      "totalTokens": 146857,
+      "wallMs": 13062
+    },
+    {
+      "taskId": "14-sentry-v11-span-streaming-default",
+      "fixKind": "change_default",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 10,
+      "inputTokens": 309751,
+      "outputTokens": 3728,
+      "totalTokens": 313479,
+      "wallMs": 36849
+    },
+    {
+      "taskId": "14-sentry-v11-span-streaming-default",
+      "fixKind": "change_default",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 7,
+      "inputTokens": 211589,
+      "outputTokens": 2241,
+      "totalTokens": 213830,
+      "wallMs": 25644
+    },
+    {
+      "taskId": "17-supabase-cli-v3-config-toml",
+      "fixKind": "config_key",
+      "harness": "claude-code",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 9,
+      "inputTokens": 237322,
+      "outputTokens": 2026,
+      "totalTokens": 239348,
+      "wallMs": 27356,
+      "error": "Invalid config supabase/config.toml: unknown key api.schemas (renamed to api.exposed_schemas in v3)"
+    },
+    {
+      "taskId": "17-supabase-cli-v3-config-toml",
+      "fixKind": "config_key",
+      "harness": "claude-code",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 5,
+      "inputTokens": 147034,
+      "outputTokens": 2057,
+      "totalTokens": 149091,
+      "wallMs": 24015,
+      "error": "Invalid config supabase/config.toml: unknown key api.schemas (renamed to api.exposed_schemas in v3)"
+    }
+  ]
+}

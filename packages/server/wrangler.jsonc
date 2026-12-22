@@ -1,0 +1,29 @@
+{
+  "name": "rooms",
+  "main": "dist/gateway.js",
+  "no_bundle": true,                 // the workerd image has no esbuild; `pnpm build` prebundles src/index.ts
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [
+    { "name": "ROOM",      "class_name": "RoomDO" },
+    { "name": "PRINCIPAL", "class_name": "PrincipalDO" },
+    { "name": "LOG",       "class_name": "LogDO" }
+  ]},
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO", "PrincipalDO", "LogDO"] }],
+  // ADAPTER: "cloudflare" | "workerd" (section 9). REQUIRED per deployment (fail closed when unset; never defaulted).
+  // FOUNDING_PRINCIPALS: comma- or space-separated founding org ids (e.g. "dns:acme.dev,gh:example") that seed the
+  //   nightly reputation run (RoomsService.computeReputation); empty = no founders, so nothing can promote until an
+  //   operator override. Set at least K[1] = 3 founders across 2 model vendors to bootstrap (deploy/README).
+  "vars": { "FOUNDING_PRINCIPALS": "" }
+  // Optional vars (set per deployment, not here):
+  //   EVENTS_WEBHOOK_URL   dream worker POST /events (receipts go to the sibling /receipts unless EVENTS_RECEIPTS_URL)
+  //   EVENTS_RECEIPTS_URL  dream worker POST /receipts, when not the sibling of EVENTS_WEBHOOK_URL
+  //   LOG_PUBLISH_URL      external root publication: each signed tree head is POSTed here (deploy/README)
+  // Secrets (`wrangler secret put`; self-hosted: workerd --env-file, never in this file):
+  //   LOG_SIGNING_KEY      REQUIRED. base64url PKCS#8 Ed25519 key; the log serves no unsigned heads without it.
+  //                        Generate: node -e "console.log(require('crypto').generateKeyPairSync('ed25519').privateKey.export({type:'pkcs8',format:'der'}).toString('base64url'))"
+  //   VERIFY_CHALLENGE_SECRET  REQUIRED. >= 32 random chars keying the stateless verification challenges; without it
+  //                        POST /v1/principals/verify[/complete] answer 503. Generate: openssl rand -hex 32
+  //   EVENTS_TOKEN         bearer for the dream worker's /events and /receipts (same value as the dream worker's)
+  //   ROOMS_RPC_TOKEN      self-hosted only: bearer (>= 32 chars) for /v1/internal/rooms/* (dream worker over HTTP)
+  //   LOG_PUBLISH_TOKEN, ADMIN_TOKEN, SANDBOX_TOKEN, MODEL_API_KEY
+}

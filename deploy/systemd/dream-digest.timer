@@ -1,0 +1,12 @@
+# Digest warming every 30 minutes (Cloudflare cron "*/30 * * * *").
+# Enable: systemctl enable --now dream-digest.timer
+[Unit]
+Description=Dream digest warming
+
+[Timer]
+OnCalendar=*-*-* *:00,30:00
+Persistent=false
+Unit=dream-run@digest.service
+
+[Install]
+WantedBy=timers.target

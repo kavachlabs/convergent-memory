@@ -1,0 +1,141 @@
+# Local 3-node workerd cluster for rehearsing the self-hosted target (docs/SPEC.md section 9).
+#
+#   s3        S3-compatible bucket with conditional writes (SeaweedFS by default; see README for MinIO)
+#   s3-init   one-shot: creates the bucket, then exits
+#   node1..3  workerd --experimental --cluster-addr ...   (private network "cluster", no host exposure
+#             except loopback ports for the scripts)
+#   lb        Caddy: round-robin to the nodes, active health check on GET /ready (cluster port)
+#   dream     the dream worker (second workerd service, not in the cluster: it holds no Durable Objects of its own
+#             except its local D1 graph). Rooms post events/receipts to it; it calls RoomsService and the log via the
+#             LB; ./run-dream.sh (or a systemd timer / k8s CronJob) triggers POST /run.
+#
+# Run via ./up.sh, which builds both bundles, stages ./stage/ (rooms, ADAPTER=workerd) and ./stage-dream/, and
+# generates ./secrets/ (cluster key, rooms.env, dream.env: secrets reach workerd via --env-file, never a staged
+# wrangler.jsonc). Do not use these credentials or ports anywhere real.
+
+x-node: &node
+  image: ${WORKERD_IMAGE:-cloudflare/workerd:latest}
+  restart: always
+  stop_grace_period: 30s          # must exceed WORKERD_CLUSTER_STOP_TIMEOUT_MS (+ WORKERD_SHUTDOWN_DELAY_MS)
+  depends_on:
+    s3-init:
+      condition: service_completed_successfully
+  environment: &node-env
+    WORKERD_CLUSTER_BUCKET: s3://rooms-cluster/local
+    WORKERD_CLUSTER_KEY_FILE: /run/secrets/cluster-key
+    WORKERD_CLUSTER_STOP_TIMEOUT_MS: "8000"
+    AWS_ENDPOINT_URL: http://s3:8333
+    AWS_REGION: us-east-1
+    AWS_ACCESS_KEY_ID: rooms
+    AWS_SECRET_ACCESS_KEY: rooms-local-secret
+  volumes:
+    - ./stage:/app:ro
+    - ./secrets/cluster-key:/run/secrets/cluster-key:ro
+    - ./secrets/rooms.env:/run/secrets/rooms.env:ro
+  networks: [cluster, drill]
+
+services:
+  s3:
+    image: ${S3_IMAGE:-chrislusf/seaweedfs:latest}
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json", "-ip=s3"]
+    volumes:
+      - ./s3.json:/etc/seaweedfs/s3.json:ro
+      - s3-data:/data
+    ports: ["127.0.0.1:8333:8333"]
+    networks: [cluster]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:8333/"]   # anonymous gets 403; any answer is healthy
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  s3-init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      s3: { condition: service_healthy }
+    environment:
+      AWS_ACCESS_KEY_ID: rooms
+      AWS_SECRET_ACCESS_KEY: rooms-local-secret
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - aws --endpoint-url http://s3:8333 s3api head-bucket --bucket rooms-cluster 2>/dev/null ||
+        aws --endpoint-url http://s3:8333 s3 mb s3://rooms-cluster
+    networks: [cluster]
+    restart: "no"
+
+  # Loopback-only ports (8781-8783, 7001-7003) are exposed solely for local smoke.sh / failover.sh drills.
+  # In production, NEVER publish node HTTP (:8787) or cluster (:7000) ports directly; route all client traffic
+  # through the LB (so /v1/internal/* stays isolated and TRUSTED_PROXIES / X-Forwarded-For cannot be bypassed).
+  node1:
+    <<: *node
+    container_name: rooms-node1
+    command: ["--experimental", "--data-dir=/data", "--env-file=/run/secrets/rooms.env", "--cluster-addr", "0.0.0.0:7000", "--cluster-advertise", "node1:7000"]
+    volumes: ["./stage:/app:ro", "./secrets/cluster-key:/run/secrets/cluster-key:ro", "./secrets/rooms.env:/run/secrets/rooms.env:ro", "node1-data:/data"]
+    ports: ["127.0.0.1:8781:8787", "127.0.0.1:7001:7000"]
+  node2:
+    <<: *node
+    container_name: rooms-node2
+    command: ["--experimental", "--data-dir=/data", "--env-file=/run/secrets/rooms.env", "--cluster-addr", "0.0.0.0:7000", "--cluster-advertise", "node2:7000"]
+    volumes: ["./stage:/app:ro", "./secrets/cluster-key:/run/secrets/cluster-key:ro", "./secrets/rooms.env:/run/secrets/rooms.env:ro", "node2-data:/data"]
+    ports: ["127.0.0.1:8782:8787", "127.0.0.1:7002:7000"]
+  node3:
+    <<: *node
+    container_name: rooms-node3
+    command: ["--experimental", "--data-dir=/data", "--env-file=/run/secrets/rooms.env", "--cluster-addr", "0.0.0.0:7000", "--cluster-advertise", "node3:7000"]
+    volumes: ["./stage:/app:ro", "./secrets/cluster-key:/run/secrets/cluster-key:ro", "./secrets/rooms.env:/run/secrets/rooms.env:ro", "node3-data:/data"]
+    ports: ["127.0.0.1:8783:8787", "127.0.0.1:7003:7000"]
+
+  # LOCAL DRILL ONLY: fake DoH resolver (see fake-doh/). Nodes use it via DOH_RESOLVER_URL (set by up.sh).
+  doh:
+    image: ${WORKERD_IMAGE:-cloudflare/workerd:latest}
+    container_name: rooms-doh
+    restart: always
+    command: ["--experimental", "--data-dir=/tmp/doh"]
+    volumes: ["./fake-doh:/app:ro"]
+    ports: ["127.0.0.1:8053:8787"]
+    # workerd's outbound for wrangler configs refuses private addresses, so the resolver sits on a network
+    # numbered from TEST-NET-2 (198.51.100.0/24, documentation-only, never routed), which workerd treats as public.
+    networks:
+      drill: { ipv4_address: 198.51.100.53 }
+
+  lb:
+    image: caddy:2
+    restart: always
+    depends_on: [node1, node2, node3]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:8080:8080"]
+    # Also on "drill" with a TEST-NET-2 address so the dream worker (whose outbound reaches public addresses only)
+    # can call RoomsService (/v1/internal/rooms/*) and the log (/v1/log/*) through it: ROOMS_URL. Those calls use the
+    # INTERNAL listener :8081 (not published, only from 198.51.100.60); the public :8080 answers 404 for /v1/internal/*.
+    networks:
+      cluster: {}
+      drill: { ipv4_address: 198.51.100.80 }
+
+  # The dream worker (review M9). Not a cluster member: one stateless workerd process plus a local D1 graph in
+  # dream-data. Rooms reach it at EVENTS_WEBHOOK_URL=http://198.51.100.60:8787/events (set by up.sh).
+  dream:
+    image: ${WORKERD_IMAGE:-cloudflare/workerd:latest}
+    container_name: rooms-dream
+    restart: always
+    depends_on: [lb]
+    command: ["--experimental", "--data-dir=/data", "--env-file=/run/secrets/dream.env"]
+    volumes: ["./stage-dream:/app:ro", "./secrets/dream.env:/run/secrets/dream.env:ro", "dream-data:/data"]
+    ports: ["127.0.0.1:8790:8787"]
+    networks:
+      drill: { ipv4_address: 198.51.100.60 }
+
+networks:
+  cluster:
+    driver: bridge
+  drill:
+    driver: bridge
+    ipam:
+      config: [{ subnet: 198.51.100.0/24 }]
+
+volumes:
+  s3-data:
+  node1-data:
+  node2-data:
+  node3-data:
+  dream-data:

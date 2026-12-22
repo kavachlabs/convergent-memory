@@ -1,0 +1,54 @@
+# One workerd cluster node. Install as /etc/systemd/system/rooms-workerd.service.
+# Per-node values (addresses, bucket, key path) live in /etc/workerd/cluster.env (root:root 0600, NAME=value lines).
+#
+#   WORKERD_CLUSTER_BUCKET=s3://rooms-cluster/prod
+#   WORKERD_CLUSTER_KEY_FILE=/run/secrets/cluster-key         # >= 32 bytes, from your secret store
+#   WORKERD_CLUSTER_STOP_TIMEOUT_MS=8000                      # default; TimeoutStopSec below must exceed it
+#   AWS_ENDPOINT_URL=https://<account>.r2.cloudflarestorage.com
+#   AWS_REGION=auto
+#   AWS_CREDENTIALS_FILE=/run/secrets/bucket-creds            # scoped to the prefix, short-lived, replaced by rename
+#   NODE_IP=10.0.0.1
+#
+# Worker secrets live in /etc/workerd/rooms.env (root:workerd 0640), passed with --env-file, never in wrangler.jsonc:
+#   LOG_SIGNING_KEY=...   (required: the log serves no unsigned heads)   EVENTS_TOKEN=...   ROOMS_RPC_TOKEN=...
+#   ADMIN_TOKEN=... (optional operator routes)   LOG_PUBLISH_TOKEN=... (optional)
+# Non-secret vars (EVENTS_WEBHOOK_URL=http://<dream host>:8790/events, LOG_PUBLISH_URL, FOUNDING_PRINCIPALS) may go
+# in either file.
+#
+# The deployed project (wrangler.jsonc with ADAPTER=workerd + dist/gateway.js) lives in /srv/rooms.
+[Unit]
+Description=Convergent Memory rooms (workerd cluster node)
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=workerd
+Group=workerd
+WorkingDirectory=/srv/rooms
+EnvironmentFile=/etc/workerd/cluster.env
+ExecStart=/usr/local/bin/workerd serve --experimental /srv/rooms \
+  --data-dir /var/lib/workerd --env-file /etc/workerd/rooms.env \
+  --cluster-addr ${NODE_IP}:7000 --cluster-advertise ${NODE_IP}:7000 \
+  -s http=${NODE_IP}:8787
+# SIGTERM (default KillSignal) starts the graceful handoff: /ready -> 503, objects released, exit.
+# Handoff takes up to WORKERD_CLUSTER_STOP_TIMEOUT_MS (8 s) plus WORKERD_SHUTDOWN_DELAY_MS if set.
+# TimeoutStopSec must be above that sum, else systemd SIGKILLs mid-handoff (== a crash, 20 s of unavailability).
+KillSignal=SIGTERM
+TimeoutStopSec=30
+# The supervisor must restart instances without limit; a restart gets a new identity and does not wait out the old lease.
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=0
+LimitNOFILE=65536
+
+# Hardening (cluster state is in the bucket; local disk is only the do-storage cache)
+StateDirectory=workerd
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/workerd
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,124 @@
+/* Convergent Memory components. Class-based, so they work from string views and from the extension's viewTree.
+ * Depends on tokens.css. Rules: --vault* only inside .vault; state colour always comes with a text label.
+ * Motion: 150ms opacity/colour transitions only, all disabled under prefers-reduced-motion. */
+
+.cm-base, .cm-base * { box-sizing: border-box; }
+.cm-base { background: var(--surface-0); color: var(--ink-1); font-family: var(--ui); font-size: var(--fs-3); line-height: 1.45; }
+.num, .stat-value, .seal-n { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--mono); font-size: var(--fs-1); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.cm-base :focus-visible, .proof-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* ---- .btn --------------------------------------------------------------------------------------------------
+ * <button type="button" class="btn btn--primary">Action</button>
+ * Variants: .btn--primary | .btn--secondary | .btn--quiet */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 2.25rem; padding: var(--sp-1) var(--sp-3);
+  font: 600 var(--fs-2)/1.2 var(--ui); color: var(--ink-1); background: var(--surface-1); border: 1px solid var(--rule);
+  border-radius: var(--radius-row); cursor: pointer; text-decoration: none; transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn--primary { background: var(--ink-1); color: var(--surface-1); border-color: var(--ink-1); }
+.btn--primary:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.btn--secondary { background: var(--surface-1); color: var(--ink-1); border-color: var(--rule); }
+.btn--secondary:hover { border-color: var(--ink-2); }
+.btn--quiet { background: transparent; }
+
+/* ---- .badge ------------------------------------------------------------------------------------------------
+ * <span class="badge" data-state="active">active</span>
+ * data-state: active | contested | stale_reverify | retired. The text label is required (colour is never alone). */
+.badge {
+  display: inline-block; padding: 1px var(--sp-2); border: 1px solid currentColor; border-radius: var(--radius-badge);
+  font: 600 var(--fs-1)/1.4 var(--ui); letter-spacing: 0.02em; color: var(--ink-2); background: transparent; white-space: nowrap;
+}
+.badge[data-state="active"] { color: var(--good); }
+.badge[data-state="contested"], .badge[data-state="stale_reverify"] { color: var(--warn); }
+.badge[data-state="retired"] { color: var(--ink-3); text-decoration: line-through; }
+
+/* ---- .stat / .stat--big -----------------------------------------------------------------------------------
+ * <div class="stat"><div class="stat-value">42</div><div class="stat-label">Fixes promoted</div><div class="stat-sub">last 24 h</div></div>
+ * Add .stat--big for hero tiles. Add data-tone="good|bad" on .stat to colour the value (pair it with a label or check). */
+.stat { background: var(--surface-1); border: 1px solid var(--rule); border-radius: var(--radius-row); padding: var(--sp-3) var(--sp-4); min-width: 9rem; }
+.stat-value { font-family: var(--display); font-weight: 400; font-size: var(--fs-6); line-height: 1.1; color: var(--ink-1); }
+.stat-label { font: 500 var(--fs-2)/1.3 var(--ui); color: var(--ink-2); margin-top: var(--sp-1); }
+.stat-sub { font: 400 var(--fs-1)/1.3 var(--ui); color: var(--ink-3); margin-top: var(--sp-1); }
+.stat[data-tone="good"] .stat-value { color: var(--good); }
+.stat[data-tone="bad"] .stat-value { color: var(--bad); }
+.stat--big { padding: var(--sp-5); border-radius: var(--radius-panel); min-width: 13rem; }
+.stat--big .stat-value { font-size: var(--fs-7); }
+.stat--big .stat-label { font-size: var(--fs-3); }
+
+/* ---- .claim-card -------------------------------------------------------------------------------------------
+ * <article class="claim-card" data-state="active">
+ *   <div class="claim-head"><span class="badge" data-state="active">active</span><span class="claim-kind">fix</span></div>
+ *   <p class="claim-summary mono">Use POST /v2/charges</p>
+ *   <p class="claim-meta">3 orgs · 2 vendors · v5.0–5.2</p>
+ *   <p class="claim-links"><a class="proof-link" data-proof="unchecked" href="#">log #123</a></p>
+ * </article>
+ * Optional: data-on-screen="true" adds a --good accent bar; data-state="contested" adds a warn outline;
+ * data-state="retired" mutes and strikes the summary. A .seal may sit in .claim-head. */
+.claim-card { background: var(--surface-1); color: var(--ink-1); border: 1px solid var(--rule); border-radius: var(--radius-row); padding: var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-2); position: relative; }
+.claim-card[data-on-screen="true"] { border-left: 4px solid var(--good); }
+.claim-card[data-state="contested"], .claim-card[data-state="stale_reverify"] { outline: 2px solid var(--warn); outline-offset: -1px; }
+.claim-card[data-state="retired"] { color: var(--ink-3); }
+.claim-card[data-state="retired"] .claim-summary { text-decoration: line-through; color: var(--ink-3); }
+.claim-head { display: flex; align-items: center; gap: var(--sp-2); }
+.claim-kind { font: 500 var(--fs-1)/1.4 var(--ui); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; }
+.claim-head .seal { margin-left: auto; }
+.claim-summary { margin: 0; font-family: var(--mono); font-size: var(--fs-2); color: var(--ink-1); overflow-wrap: anywhere; }
+.claim-meta { margin: 0; font-size: var(--fs-1); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.claim-links { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
+
+/* ---- .vault ------------------------------------------------------------------------------------------------
+ * <section class="vault"><div class="vault-glyph" aria-hidden="true">✉</div><h3>staged: sealed</h3><p>needs 3 independent orgs</p></section>
+ * SEALED CONTENT ONLY: counts, policy text and the envelope glyph. Never text from a claim. Never use --vault* elsewhere. */
+.vault { background: var(--vault); color: var(--vault-ink); border: 1px solid var(--vault-border); border-radius: var(--radius-panel); padding: var(--sp-5); }
+.vault h2, .vault h3 { font-family: var(--display); font-weight: 400; color: var(--vault-ink); margin: 0 0 var(--sp-2); }
+.vault-glyph { font-size: var(--fs-6); line-height: 1; margin-bottom: var(--sp-3); }
+.vault-row { background: var(--vault-2); border-radius: var(--radius-row); padding: var(--sp-2) var(--sp-3); }
+.vault a { color: var(--vault-ink); }
+.vault :focus-visible { outline-color: var(--vault-ink); }
+
+/* ---- .seal -------------------------------------------------------------------------------------------------
+ * <span class="seal" role="img" aria-label="promoted, log index 123"><span class="seal-n">123</span></span>
+ * A round stamp marking a promoted claim, with its log index inside. Lives on the public (paper) side. */
+.seal { display: inline-grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; border: 2px double var(--good); color: var(--good); font: 600 var(--fs-1)/1 var(--mono); flex: none; }
+.seal-n { font-family: var(--mono); }
+
+/* ---- .proof-link -------------------------------------------------------------------------------------------
+ * <a class="proof-link" data-proof="checked" href="…">log #123 <span class="proof-state">✓ checked</span></a>
+ * data-proof: checked (verified against a signed tree head) | unchecked (link only) | failed (put the reason in title).
+ * The visible state text is supplied by CSS only when the markup has no .proof-state child. */
+.proof-link { font: 500 var(--fs-1)/1.4 var(--mono); color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; transition: color var(--t-fast); }
+.proof-link:hover { color: var(--ink-1); }
+.proof-link[data-proof="checked"] { color: var(--good); }
+.proof-link[data-proof="failed"] { color: var(--bad); }
+.proof-link:not(:has(.proof-state))[data-proof="checked"]::after { content: " ✓ checked"; }
+.proof-link:not(:has(.proof-state))[data-proof="unchecked"]::after { content: " · unchecked"; color: var(--ink-3); }
+.proof-link:not(:has(.proof-state))[data-proof="failed"]::after { content: " ✗ failed"; }
+
+/* ---- .banner--mock / --error / --operator ------------------------------------------------------------------
+ * <div class="banner banner--mock" role="alert">MOCK DATA: not a real gateway</div>
+ * Always include text. --mock is loud on purpose. */
+.banner { padding: var(--sp-3) var(--sp-5); font: 600 var(--fs-2)/1.4 var(--ui); text-align: center; border-bottom: 1px solid var(--rule); }
+.banner--mock { background: var(--warn); color: var(--surface-1); font-size: var(--fs-3); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 3px solid var(--ink-1); }
+.banner--error { background: var(--surface-1); color: var(--bad); border: 2px solid var(--bad); }
+.banner--operator { background: var(--surface-1); color: var(--ink-1); border-bottom: 2px solid var(--ink-1); }
+
+/* ---- .empty ------------------------------------------------------------------------------------------------
+ * <div class="empty"><div class="empty-glyph" aria-hidden="true">∅</div><p class="empty-title">No rooms yet</p><p class="empty-next">Point an agent at /quickstart.</p></div> */
+.empty { text-align: center; padding: var(--sp-6) var(--sp-4); color: var(--ink-2); border: 1px dashed var(--rule); border-radius: var(--radius-panel); }
+.empty-glyph { font-family: var(--display); font-size: var(--fs-7); line-height: 1; color: var(--ink-3); margin-bottom: var(--sp-2); }
+.empty-title { font: 600 var(--fs-4)/1.3 var(--ui); color: var(--ink-1); margin: 0 0 var(--sp-1); }
+.empty-next { margin: 0; font-size: var(--fs-2); }
+
+/* ---- .skeleton ---------------------------------------------------------------------------------------------
+ * <div class="skeleton" style="height:4rem" aria-hidden="true"></div>   (set aria-busy on the container)
+ * Shimmer is a gradient sweep; it is static under prefers-reduced-motion. */
+.skeleton { border-radius: var(--radius-row); background: linear-gradient(90deg, var(--rule) 0%, var(--surface-1) 50%, var(--rule) 100%); background-size: 200% 100%; animation: cm-shimmer 1.4s linear infinite; min-height: 1em; }
+@keyframes cm-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; background: var(--rule); }
+  .badge, .stat, .claim-card, .proof-link, .btn { transition: none; }
+}

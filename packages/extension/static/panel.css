@@ -1,0 +1,78 @@
+/* Side panel + options page, on the shared tokens (ui/index.css). No token overrides, no hard-coded colours.
+ * Motion: 150ms colour/opacity only; the connection dot pulses only when motion is allowed. */
+html, body { margin: 0; }
+body { min-height: 100vh; }
+.panel { padding: var(--sp-3) var(--sp-3) var(--sp-4); display: grid; gap: var(--sp-3); align-content: start; min-width: 320px; }
+h1, h2, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; }
+
+/* header bar */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding-bottom: var(--sp-2); border-bottom: 1px solid var(--rule); }
+.wordmark { font: 400 var(--fs-5)/1.1 var(--display); color: var(--ink-1); }
+.chip { display: inline-flex; align-items: center; gap: var(--sp-2); padding: 2px var(--sp-3) 2px var(--sp-2); border: 1px solid var(--rule); border-radius: 99px; background: var(--surface-1); font: 600 var(--fs-1)/1.4 var(--ui); color: var(--ink-1); white-space: nowrap; }
+.chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.chip[data-status="open"] .chip-dot { background: var(--good); }
+.chip[data-status="connecting"] .chip-dot, .chip[data-status="backoff"] .chip-dot { background: var(--warn); }
+.chip[data-status="backoff"] .chip-dot { animation: cm-pulse 1.2s ease-in-out infinite; }
+.chip[data-status="unauthorized"] .chip-dot { background: var(--bad); }
+@keyframes cm-pulse { 50% { opacity: 0.25; } }
+
+/* room line */
+.room-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-3); font-size: var(--fs-2); color: var(--ink-2); }
+.muted { color: var(--ink-2); font-size: var(--fs-2); }
+.room-id { color: var(--ink-1); overflow-wrap: normal; white-space: nowrap; }
+.presence { display: inline-flex; align-items: center; gap: var(--sp-1); font-variant-numeric: tabular-nums; }
+.dots { display: inline-flex; gap: 2px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.dot-person { background: var(--series-0); }
+.dot-agent { background: var(--series-3); }
+
+/* groups */
+.group { display: grid; gap: var(--sp-2); }
+.group h2 { display: flex; align-items: center; gap: var(--sp-2); font: 600 var(--fs-1)/1.4 var(--ui); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); }
+.count { font-variant-numeric: tabular-nums; padding: 0 var(--sp-2); border: 1px solid var(--rule); border-radius: 99px; color: var(--ink-2); }
+.claims { list-style: none; display: grid; gap: var(--sp-2); }
+.claim-warn { font: 600 var(--fs-1)/1.4 var(--ui); color: var(--warn); }
+.claim-summary { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.claim-summary.is-open { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.claim-card { transition: border-color var(--t-fast), opacity var(--t-fast); }
+
+/* buttons: primary/secondary/quiet come from @cm/ui-tokens (.btn, .btn--primary, .btn--secondary, .btn--quiet) */
+.link-button { justify-self: start; background: none; border: 0; padding: 0; font: 600 var(--fs-1)/1.4 var(--ui); color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.link-button:hover { color: var(--ink-1); }
+
+/* empty + banner + onboarding */
+.empty-glyph::before { content: "∅"; }
+.empty-glyph { display: block; }
+.onboard-card { display: grid; gap: var(--sp-3); justify-items: center; background: var(--surface-1); padding: var(--sp-5) var(--sp-4); }
+.onboard-seal { width: 44px; height: 44px; border-radius: 50%; border: 3px double var(--good); display: grid; place-items: center; }
+.onboard-seal::before { content: "✓"; color: var(--good); font: 700 var(--fs-4)/1 var(--ui); }
+.onboard-title { font: 400 var(--fs-5)/1.2 var(--display); color: var(--ink-1); }
+.steps { text-align: left; display: grid; gap: var(--sp-2); padding-left: var(--sp-5); font-size: var(--fs-2); color: var(--ink-1); }
+.steps .mono { display: block; margin-top: var(--sp-1); padding: var(--sp-1) var(--sp-2); background: var(--surface-0); border: 1px solid var(--rule); border-radius: var(--radius-badge); }
+.banner--error { border-radius: var(--radius-row); text-align: left; padding: var(--sp-2) var(--sp-3); }
+
+/* footer: sealed-staging reminder (counts and policy text only, so .vault applies) */
+.vault-chip { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--radius-row); font-size: var(--fs-1); }
+.vault-chip .vault-glyph { margin: 0; font-size: var(--fs-3); }
+.vault-chip .vault-glyph::before { content: "✉"; }
+.vault-text { margin: 0; }
+
+/* options page */
+.opts { max-width: 520px; margin: var(--sp-6) auto; padding: 0 var(--sp-4); display: grid; gap: var(--sp-4); }
+.opts-lead { color: var(--ink-2); }
+.opts-card { background: var(--surface-1); border: 1px solid var(--rule); border-radius: var(--radius-panel); padding: var(--sp-5); display: grid; gap: var(--sp-4); }
+.field { display: grid; gap: var(--sp-1); }
+.field label { font: 600 var(--fs-2)/1.3 var(--ui); }
+.field input { width: 100%; padding: var(--sp-2) var(--sp-3); font: 400 var(--fs-3)/1.3 var(--ui); color: var(--ink-1); background: var(--surface-0); border: 1px solid var(--ink-3); border-radius: var(--radius-row); }
+.input-row { display: flex; gap: var(--sp-2); }
+.help { font-size: var(--fs-1); color: var(--ink-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.msg { min-height: 1.4em; font: 600 var(--fs-2)/1.4 var(--ui); color: var(--ink-2); }
+.msg[data-tone="ok"] { color: var(--good); }
+.msg[data-tone="bad"] { color: var(--bad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chip[data-status="backoff"] .chip-dot { animation: none; }
+  .claim-card { transition: none; }
+}

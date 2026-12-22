@@ -1,0 +1,29 @@
+{
+  "name": "@cm/bench-lift",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cm-lift": "./src/cli.ts",
+    "cm-seed": "./src/seed-cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "run:dry": "tsx src/cli.ts --dry-run",
+    "run:live": "tsx src/cli.ts --live",
+    "seed": "tsx src/seed-cli.ts",
+    "export:dataset": "tsx src/export-dataset.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cm/client-core": "workspace:*",
+    "@cm/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  }
+}

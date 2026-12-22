@@ -1,0 +1,40 @@
+# The dream worker (review M9): one stateless workerd process next to the rooms cluster. Install as
+# /etc/systemd/system/dream-workerd.service. It is not a cluster member; run one instance (two are safe: every
+# write it makes is idempotent, but they would duplicate work).
+#
+# /srv/dream holds wrangler.jsonc (deploy/local-cluster/dream/wrangler.jsonc adapted: ROOMS_URL = your rooms LB,
+# GRAPH_DB D1 binding or PG_HTTP_URL) and dist/dream.js (`pnpm --filter @cm/dream build`).
+# Secrets live in /etc/workerd/dream.env (root:workerd 0640, NAME=value lines), passed with --env-file so they are
+# never written into wrangler.jsonc:
+#
+#   EVENTS_TOKEN=...      same value as the rooms nodes' EVENTS_TOKEN (they POST /events and /receipts here)
+#   RUN_TOKEN=...         bearer for POST /run (dream-run@.service below)
+#   ROOMS_RPC_TOKEN=...   same value as the rooms nodes' ROOMS_RPC_TOKEN (/v1/internal/rooms/* on the LB)
+#
+# Rooms nodes then set EVENTS_WEBHOOK_URL=http://<this host>:8790/events. Keep 8790 on the private network.
+[Unit]
+Description=Convergent Memory dream worker (workerd)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=workerd
+Group=workerd
+WorkingDirectory=/srv/dream
+ExecStart=/usr/local/bin/workerd serve --experimental /srv/dream \
+  --data-dir /var/lib/workerd-dream --env-file /etc/workerd/dream.env -s http=0.0.0.0:8790
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=0
+TimeoutStopSec=30
+
+StateDirectory=workerd-dream
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/workerd-dream
+
+[Install]
+WantedBy=multi-user.target

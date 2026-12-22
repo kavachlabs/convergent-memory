@@ -1,0 +1,20 @@
+{
+  "name": "convergent-memory",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.8.1",
+  "scripts": {
+    "test": "pnpm -r --workspace-concurrency=1 test && pnpm test:theater",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "test:theater": "pnpm --filter @cm/demo-site exec vitest run --root ../../deploy/local-cluster/theater"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  }
+}

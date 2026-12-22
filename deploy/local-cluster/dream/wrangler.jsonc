@@ -1,0 +1,18 @@
+// LOCAL CLUSTER: the dream worker as a second workerd service (review M9). up.sh stages this file with
+// packages/dream/dist/dream.js into ./stage-dream. Differences from packages/dream/wrangler.jsonc, all forced by
+// workerd: no service bindings (RoomsService and the log are reached over HTTP at ROOMS_URL, the cluster LB) and
+// no cron triggers (deploy/local-cluster/run-dream.sh, or a systemd timer / k8s CronJob, calls POST /run).
+// Secrets (EVENTS_TOKEN, RUN_TOKEN, ROOMS_RPC_TOKEN) come from `--env-file /run/secrets/dream.env`, never this file.
+{
+  "name": "dream",
+  "main": "dist/dream.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01",
+  // `workerd serve --experimental` runs a D1 database in one local Durable Object (state in --data-dir).
+  "d1_databases": [{ "binding": "GRAPH_DB", "database_name": "cm-graph", "database_id": "local-cm-graph" }],
+  "vars": {
+    // The LB's INTERNAL listener (:8081, drill network only, source-restricted to this worker; N9). The public
+    // listener (:8080) answers 404 for /v1/internal/*. TEST-NET-2 because workerd's outbound reaches public addresses only.
+    "ROOMS_URL": "http://198.51.100.80:8081"
+  }
+}

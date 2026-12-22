@@ -1,0 +1,18 @@
+{
+  "name": "@cm/ui-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared design tokens, components and self-hosted fonts. CSS and font files only; no runtime JS.",
+  "files": ["index.css", "tokens.css", "components.css", "fonts.css", "fonts"],
+  "scripts": {
+    "test": "vitest run",
+    "sync-fonts": "node scripts/sync-fonts.mjs",
+    "copy": "node scripts/copy-to.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/gloock": "5.3.1",
+    "@fontsource/hanken-grotesk": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2"
+  }
+}

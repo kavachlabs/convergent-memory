@@ -1,0 +1,27 @@
+{
+  "name": "@cm/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "build": "node scripts/gen-manifest.mjs && node scripts/build.mjs",
+    "gen:manifest": "node scripts/gen-manifest.mjs"
+  },
+  "dependencies": {
+    "@cm/client-core": "workspace:*",
+    "@cm/shared": "workspace:*",
+    "@cm/ui-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@cm/demo-site": "workspace:*",
+    "@cm/dream": "workspace:*",
+    "@cm/mcp-local": "workspace:*",
+    "@types/chrome": "^0.3.10",
+    "happy-dom": "^21.0.4"
+  }
+}

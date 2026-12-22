@@ -1,0 +1,33 @@
+{
+  "name": "dream",
+  "main": "dist/dream.js",
+  "no_bundle": true,                 // the workerd image has no esbuild; `pnpm --filter @cm/dream build` prebundles src/entry.ts (default export only)
+  "compatibility_date": "2026-12-01",
+  // Never on a public workers.dev URL: only the rooms worker (events, receipts) and the operator's cron (/run) call it.
+  "workers_dev": false,
+  // No KV, no Queues. Promotion events and receipt batches arrive over HTTP (POST /events, POST /receipts) from the
+  // rooms worker's events adapter; every event is verified against the transparency log before it is ingested.
+  // Cloudflare: cron triggers call `scheduled`. Self-hosted (workerd has no scheduler): an external cron calls
+  // POST /run?job=digest|nightly with RUN_TOKEN (deploy/systemd/dream-*.timer, deploy/k8s/dream.yaml).
+  "triggers": { "crons": ["*/30 * * * *", "17 3 * * *"] },
+  // ROOMS: RPC into the rooms worker's RoomsService entrypoint (retireBySection/retireMerged, digest warming,
+  // setReputation/computeReputation, counts-only failureStats, publishRoot). Never reads staging.
+  // ROOMS_HTTP: the rooms worker's default (gateway) entrypoint, used only for GET /v1/log/{index} (event verification).
+  // Self-hosted (no service bindings in a workerd wrangler config): unset both, set ROOMS_URL + ROOMS_RPC_TOKEN.
+  "services": [
+    { "binding": "ROOMS", "service": "rooms", "entrypoint": "RoomsService" },
+    { "binding": "ROOMS_HTTP", "service": "rooms" }
+  ],
+  // Cloudflare: D1 graph store. Self-hosted: a D1 binding also works under `workerd serve --experimental`
+  // (deploy/local-cluster/dream/wrangler.jsonc), or unset it and set PG_HTTP_URL (SQL proxy for Postgres).
+  // "d1_databases": [{ "binding": "GRAPH_DB", "database_name": "cm-graph", "database_id": "<id>" }],
+  "vars": {
+    // "SANDBOX_URL": "https://sandbox.internal/probe",   // external runner, outside workerd
+    // "MODEL_API_URL": "https://models.internal/complete"
+  }
+  // Secrets (wrangler secret put; self-hosted: workerd --env-file). The worker fails closed without them:
+  //   EVENTS_TOKEN     REQUIRED for /events and /receipts (same value as the rooms worker's EVENTS_TOKEN)
+  //   RUN_TOKEN        REQUIRED for POST /run (the external cron's bearer)
+  //   ROOMS_RPC_TOKEN  self-hosted only (same value as the rooms worker's ROOMS_RPC_TOKEN)
+  //   SANDBOX_TOKEN, MODEL_API_KEY, PG_HTTP_TOKEN
+}

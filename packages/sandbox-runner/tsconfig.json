@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types", "../../packages/mcp-local/node_modules/@types"],
+    "paths": {
+      "@cm/shared": ["../shared/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

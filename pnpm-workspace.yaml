@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "bench/*"
+allowBuilds:
+  core-js-pure: false
+  esbuild: true
+  workerd: true
+minimumReleaseAgeExclude:
+  - agents@0.36.2

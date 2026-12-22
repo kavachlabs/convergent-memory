@@ -1,0 +1,93 @@
+# SKETCH, not a tested manifest. The dream worker (review M9) next to the rooms StatefulSet, plus the CronJobs that
+# replace Cloudflare cron triggers (workerd has no scheduler).
+# Prereqs: Secret dream-secrets (key dream.env: EVENTS_TOKEN, RUN_TOKEN, ROOMS_RPC_TOKEN as NAME=value lines),
+# Secret dream-run-token (key RUN_TOKEN) for the CronJobs, and the same EVENTS_TOKEN / ROOMS_RPC_TOKEN for the rooms pods.
+# Rooms pods: EVENTS_WEBHOOK_URL=http://dream.<ns>.svc.cluster.local/events. Dream: ROOMS_URL=http://rooms.<ns>.svc.
+# Image: FROM cloudflare/workerd + COPY wrangler.jsonc (deploy/local-cluster/dream/wrangler.jsonc adapted) dist/ /app
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: dream }
+spec:
+  replicas: 1                        # idempotent writes make 2 safe, but they would duplicate work
+  selector: { matchLabels: { app: dream } }
+  template:
+    metadata: { labels: { app: dream } }
+    spec:
+      securityContext: { runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532 }
+      containers:
+        - name: workerd
+          image: registry.example.com/dream-workerd:TAG
+          args: ["--experimental", "--data-dir=/data", "--env-file=/run/secrets/dream/dream.env"]
+          ports: [{ name: http, containerPort: 8787 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8787 }, periodSeconds: 5 }
+          volumeMounts:
+            - { name: data, mountPath: /data }           # local D1 graph; use PG_HTTP_URL instead for HA
+            - { name: secrets, mountPath: /run/secrets/dream, readOnly: true }
+      volumes:
+        - { name: data, persistentVolumeClaim: { claimName: dream-data } }
+        - { name: secrets, secret: { secretName: dream-secrets } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: dream-data }
+spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: dream }
+spec:
+  selector: { app: dream }
+  ports: [{ name: http, port: 80, targetPort: 8787 }]
+---
+# Restrict who can reach the dream worker: the rooms pods (events, receipts) and the CronJobs (/run).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: dream-ingress }
+spec:
+  podSelector: { matchLabels: { app: dream } }
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: rooms } }
+        - podSelector: { matchLabels: { app: dream-cron } }
+      ports: [{ port: 8787 }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: dream-nightly }
+spec:
+  schedule: "17 3 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata: { labels: { app: dream-cron } }
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: run
+              image: curlimages/curl:8.11.1
+              env:
+                - { name: RUN_TOKEN, valueFrom: { secretKeyRef: { name: dream-run-token, key: RUN_TOKEN } } }
+              command: ["/bin/sh", "-c", 'exec curl -fsS -m 1800 -X POST -H "authorization: Bearer $RUN_TOKEN" "http://dream/run?job=nightly"']
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: dream-digest }
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        metadata: { labels: { app: dream-cron } }
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: run
+              image: curlimages/curl:8.11.1
+              env:
+                - { name: RUN_TOKEN, valueFrom: { secretKeyRef: { name: dream-run-token, key: RUN_TOKEN } } }
+              command: ["/bin/sh", "-c", 'exec curl -fsS -m 600 -X POST -H "authorization: Bearer $RUN_TOKEN" "http://dream/run?job=digest"']

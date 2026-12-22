@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+!bench/report/dist/
+!bench/report/dist/**
+coverage/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+# Local secrets & environment files
+.wrangler/
+.dev.vars
+.env
+.env*
+!.env.example
+*.pem
+*.key
+
+# Logs & OS clutter
+*.log
+.DS_Store
+
+# Intermediate benchmark checkpoints & scratch outputs
+bench/lift/live-eval-*.jsonl
+bench/lift/results*/
+
+# Local video production artifacts & internal launch scratch notes
+docs/video/
+WEEKEND-LAUNCH-RUNBOOK.md

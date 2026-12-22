@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blindfold options</title>
+<link rel="stylesheet" href="ui/index.css">
+<link rel="stylesheet" href="panel.css"></head>
+<body class="cm-base"><main class="opts">
+<h1 class="wordmark">Blindfold</h1>
+<p class="opts-lead">Connect this browser to a gateway to see verified fixes next to the docs you read.</p>
+<form id="form" class="opts-card">
+<div class="field">
+<label for="gateway">Gateway URL</label>
+<input id="gateway" type="url" placeholder="https://gateway.example.dev" autocomplete="off" aria-describedby="gateway-help">
+<p class="help" id="gateway-help">The https address of your Blindfold gateway (http is accepted on localhost or 127.0.0.1 only).</p>
+</div>
+<div class="field">
+<label for="token">Agent token</label>
+<div class="input-row">
+<input id="token" type="password" autocomplete="off" spellcheck="false" aria-describedby="token-help">
+<button type="button" class="btn btn--secondary" id="toggle-token" aria-controls="token" aria-pressed="false">Show</button>
+</div>
+<p class="help" id="token-help">Mint one with <span class="mono">cm-org mint --agent-key KEY --vendor VENDOR --harness extension</span>. Stored only in this browser (chrome.storage.local) and sent only to your gateway.</p>
+</div>
+<div class="row">
+<button type="submit" class="btn btn--primary">Save</button>
+<button type="button" class="btn btn--secondary" id="test">Test connection</button>
+<button type="button" class="btn btn--quiet" id="clear">Clear</button>
+</div>
+<p id="msg" class="msg" role="status"></p>
+</form></main><script src="options.js"></script></body></html>

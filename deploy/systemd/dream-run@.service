@@ -1,0 +1,15 @@
+# One dream pass: POST /run?job=%i (nightly | digest) with RUN_TOKEN. Triggered by dream-nightly.timer and
+# dream-digest.timer (workerd has no cron scheduler). Needs /etc/workerd/dream.env (RUN_TOKEN=...) and
+# DREAM_URL, default http://127.0.0.1:8790.
+[Unit]
+Description=Convergent Memory dream pass (%i)
+After=dream-workerd.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/workerd/dream.env
+Environment=DREAM_URL=http://127.0.0.1:8790
+# The token goes in a header read from the environment, never on the command line of a long-lived process.
+ExecStart=/bin/sh -c 'exec curl -fsS -m 1800 --retry 3 --retry-all-errors -X POST -H "authorization: Bearer $RUN_TOKEN" "$DREAM_URL/run?job=%i"'
+DynamicUser=yes
+NoNewPrivileges=true

@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room theater</title>
+<link rel="stylesheet" href="/ui/index.css">
+<style>
+  /* Local names map onto the shared @cm/ui-tokens (served from /ui/). Light and dark come from the tokens. */
+  :root {
+    --mist: var(--surface-0);
+    --paper: var(--surface-1);
+    --ink: var(--ink-1);
+    --halden: var(--org-1);
+    --orrin: var(--org-2);
+    --kestrel: var(--org-3);
+    --tamsin: var(--org-4);
+    --mallory: var(--org-5);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--mist); color: var(--ink); font-family: var(--ui); font-size: 15px; line-height: 1.45; }
+  body { min-height: 100vh; display: grid; grid-template-rows: auto auto 1fr; grid-template-columns: minmax(0, 1fr); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: -0.01em; }
+
+  /* ---- header ---- */
+  header.top { display: flex; align-items: baseline; gap: 18px; padding: 18px 28px 10px; }
+  header.top h1 { font-family: var(--display); font-weight: 400; font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+  header.top .room { color: var(--ink-2); overflow-wrap: anywhere; min-width: 0; }
+  header.top .conn { margin-left: auto; color: var(--ink-3); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
+  .dot.live { background: var(--good); }
+
+  /* ---- act bar ---- */
+  nav.acts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin: 0 28px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  nav.acts button { all: unset; cursor: pointer; padding: 10px 14px 12px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; border-right: 1px solid var(--rule); position: relative; }
+  nav.acts button:last-child { border-right: 0; }
+  nav.acts button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  nav.acts .n { font-family: var(--display); font-size: 22px; color: var(--ink-3); }
+  nav.acts .t { font-weight: 600; }
+  nav.acts .b { grid-column: 2; color: var(--ink-2); font-size: 12.5px; line-height: 1.3; }
+  nav.acts button:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+  nav.acts button[data-state="playing"] { background: var(--paper); }
+  nav.acts button[data-state="playing"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ink); }
+  nav.acts button[data-state="played"] .n { color: var(--ink); }
+  nav.acts button[disabled] { cursor: wait; opacity: .55; }
+
+  /* ---- three columns ---- */
+  main { display: grid; grid-template-columns: 270px minmax(0, 1fr) 380px; gap: 28px; padding: 22px 28px 28px; min-height: 0; }
+  section h2 { font-size: 13px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
+  section .sub { color: var(--ink-3); font-size: 12.5px; margin: 0 0 14px; }
+
+  /* cast */
+  .cast { list-style: none; margin: 0; padding: 0; }
+  .cast li { padding: 11px 0 12px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 12px 1fr auto; column-gap: 10px; row-gap: 3px; align-items: baseline; }
+  .cast .sw { width: 12px; height: 12px; border-radius: 3px; align-self: center; }
+  .cast .name { font-weight: 600; }
+  .cast .score { font-size: 13px; text-align: right; }
+  .cast .meta { grid-column: 2 / 4; color: var(--ink-3); font-size: 12px; overflow-wrap: anywhere; }
+  .cast .meter { grid-column: 2 / 4; height: 6px; background: var(--rule); border-radius: 3px; position: relative; margin-top: 4px; }
+  .cast .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 3px; transition: width .9s ease; }
+  .cast .meter .floor { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink); }
+  .cast .counts { grid-column: 2 / 4; font-size: 12px; color: var(--ink-2); }
+  .cast .counts.yes { color: var(--good); font-weight: 600; }
+  .hatch { background: repeating-linear-gradient(135deg, var(--mallory) 0 3px, var(--rule) 3px 6px); }
+  .legend { color: var(--ink-3); font-size: 12px; margin-top: 10px; }
+
+  /* stage: narration */
+  .stage { display: grid; grid-template-rows: auto 1fr; gap: 20px; min-width: 0; }
+  .script { min-height: 230px; }
+  .now { font-family: var(--display); font-size: clamp(24px, 2.3vw, 34px); line-height: 1.18; letter-spacing: -0.005em; margin: 0 0 14px; max-width: 30ch; text-wrap: pretty; }
+  .now.good { color: var(--good); }
+  .now.bad { color: var(--bad); }
+  .now.operator { color: var(--ink-2); font-style: italic; }
+  .idle { color: var(--ink-3); }
+  .feed { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; font-size: 13px; color: var(--ink-2); max-width: 72ch; }
+  .feed li { display: flex; gap: 10px; padding: 3px 0; align-items: baseline; }
+  .feed .tag { flex: none; width: 10px; height: 10px; border-radius: 2px; transform: translateY(1px); }
+  .feed .line { flex: 1; }
+  .feed .st { font-size: 12px; color: var(--ink-3); }
+  .feed li.say { color: var(--ink-3); }
+  .feed li.say:first-child { display: none; } /* the line above already shows it */
+  .feed li.op { font-style: italic; }
+  .feed .ok { color: var(--good); font-weight: 600; }
+  .feed .no { color: var(--bad); font-weight: 600; }
+
+  /* stage: the vault */
+  .vault { background: var(--vault); color: var(--vault-ink); border: 1px solid var(--vault-border); border-radius: 14px; padding: 18px 20px 20px; position: relative; overflow: hidden; min-height: 260px; min-width: 0; }
+  .vault h2 { color: #fff; }
+  .vault .sub { color: var(--vault-ink-2); }
+  .rows { display: grid; gap: 10px; }
+  .row > * { min-width: 0; }
+  .row { display: grid; grid-template-columns: minmax(150px, 230px) 1fr auto; gap: 16px; align-items: center; padding: 10px 12px; border-radius: 9px; background: var(--vault-2); position: relative; }
+  .row .label { font-size: 13px; color: #e3e5fa; line-height: 1.3; }
+  .env { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; min-height: 34px; }
+  .envelope { width: 42px; height: 28px; border-radius: 4px; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .envelope.new { animation: drop .45s cubic-bezier(.2,.8,.3,1.2) both; }
+  .envelope::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49%, rgba(0,0,0,.22) 50%, transparent 51%), linear-gradient(to bottom left, transparent 49%, rgba(0,0,0,.22) 50%, transparent 51%); background-size: 100% 60%; background-repeat: no-repeat; }
+  .envelope.void { opacity: .35; outline: 1px dashed rgba(255,255,255,.5); }
+  .envelope.void::after { content: "revoked"; position: absolute; left: 0; right: 0; bottom: -15px; font-size: 9.5px; text-align: center; color: #aab0e0; }
+  .row .verdict { font-size: 12.5px; color: var(--vault-ink-2); min-width: 92px; text-align: right; }
+  .row.promoted { background: var(--paper); color: var(--ink); border: 1px solid var(--vault-border); }
+  .row.promoted .label { color: var(--ink); }
+  .row.promoted .verdict { color: var(--good); font-weight: 600; }
+  .row.demoted .verdict { color: #ff9a8a; }
+  .envelope.fusing { animation: fuse .7s ease-in forwards; }
+  .seal { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--display); font-size: 15px; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--ink); }
+  .seal.new { animation: stamp .5s .55s cubic-bezier(.2,.9,.3,1.3) both; }
+  .env { position: relative; }
+  .env .seal.new { position: absolute; left: 0; top: 50%; margin-top: -17px; }
+  .empty-vault { color: var(--vault-ink-2); font-size: 13.5px; padding: 18px 2px; max-width: 46ch; }
+  @keyframes drop { from { transform: translateY(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes fuse { to { transform: translateX(var(--fx, 0)) scale(.4); opacity: 0; } }
+  @keyframes stamp { from { transform: scale(2.2); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* public record */
+  .public { background: var(--paper); border-radius: 14px; padding: 18px 18px 20px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .fact { border-top: 2px solid var(--ink); padding-top: 6px; }
+  .fact b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fact span { font-size: 12px; color: var(--ink-2); }
+  .fact.alarm { border-color: var(--bad); color: var(--bad); }
+  .digest { list-style: none; margin: 0; padding: 0; }
+  .digest li { padding: 8px 0 9px; border-top: 1px solid var(--rule); }
+  .digest li .what { font-weight: 600; font-size: 13.5px; }
+  .digest li .meta { color: var(--ink-3); font-size: 12px; }
+  .digest li.off .what { text-decoration: line-through; color: var(--ink-3); }
+  .digest li.off .state { color: var(--bad); }
+  .digest li.fresh { animation: arrive 1.2s ease-out; }
+  @keyframes arrive { from { background: color-mix(in srgb, var(--warn) 28%, transparent); } to { background: transparent; } }
+  .nothing { color: var(--ink-3); font-size: 13px; padding: 6px 0; }
+  .head { font-size: 12px; color: var(--ink-2); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+  .head .mono { overflow-wrap: anywhere; }
+  .tape { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; border-left: 2px solid var(--ink); }
+  .tape li { padding: 6px 0 7px 12px; position: relative; font-size: 12.5px; border-bottom: 1px dashed var(--rule); display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; align-items: baseline; }
+  .tape li::before { content: ""; position: absolute; left: -5px; top: 11px; width: 8px; height: 8px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; }
+  .tape li.other { color: var(--ink-3); }
+  .tape li.other::before { border-color: var(--rule); }
+  .tape li.override::before { background: var(--bad); border-color: var(--bad); }
+  .tape li.demotion::before { border-color: var(--bad); }
+  .tape .idx { color: var(--ink-3); }
+  .tape .chk { font-weight: 700; }
+  .tape .chk.ok { color: var(--good); }
+  .tape .chk.no { color: var(--bad); }
+  .checks { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .checks li { padding: 4px 0; display: flex; gap: 8px; }
+
+  @media (max-width: 1180px) {
+    main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .stage { grid-column: 1 / -1; order: -1; }
+  }
+  @media (max-width: 760px) {
+    header.top { flex-wrap: wrap; padding: 14px 16px 8px; }
+    nav.acts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 16px; }
+    nav.acts button:nth-child(3) { border-right: 0; }
+    nav.acts .b { display: none; }
+    main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .row .label { overflow-wrap: anywhere; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .vault { padding: 14px 12px 16px; }
+    .feed, .tape { max-width: 100%; }
+    .row .verdict { text-align: left; }
+  }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .envelope.new { animation: fade-in .3s ease both; }
+    .envelope.fusing { animation: fade-out .3s ease forwards; }
+    .seal.new { animation: fade-in .3s .3s ease both; }
+    .digest li.fresh { animation: fade-in .6s ease; }
+    .cast .meter i { transition: none; }
+  }
+
+  /* ---- presenter mode (?present=1): hide the feed, enlarge the narration ---- */
+  .present .feed { display: none; }
+  .present .now { font-size: clamp(34px, 4.6vw, 68px); max-width: 26ch; line-height: 1.12; }
+  .present .script { min-height: 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Room theater</h1>
+  <span class="room mono" id="room"></span>
+  <span class="conn"><span class="dot" id="dot"></span><span id="conn">Connecting</span></span>
+</header>
+
+<nav class="acts" id="acts" aria-label="Acts"></nav>
+
+<main>
+  <section aria-labelledby="cast-h">
+    <h2 id="cast-h">Cast</h2>
+    <p class="sub">Reputation from the public history of each org</p>
+    <ul class="cast" id="cast"></ul>
+    <p class="legend">The tick marks 0.01, the score an org needs before its claims count.</p>
+  </section>
+
+  <section class="stage" aria-label="Stage">
+    <div class="script" aria-live="polite">
+      <p class="now idle" id="now">Pick an act to start. Keys 1 to 6 work too.</p>
+      <ul class="feed" id="feed"></ul>
+    </div>
+    <div class="vault" aria-labelledby="vault-h">
+      <h2 id="vault-h">Sealed staging</h2>
+      <p class="sub">What the agents sent. The server publishes none of it until independent orgs agree.</p>
+      <div class="rows" id="rows"><p class="empty-vault">Empty. When an agent finds a fix it lands here, out of everyone else's sight.</p></div>
+    </div>
+  </section>
+
+  <section class="public" aria-labelledby="pub-h">
+    <div>
+      <h2 id="pub-h">What anyone can see</h2>
+      <p class="sub">Public routes only, polled every two seconds</p>
+      <div class="facts">
+        <div class="fact"><b id="f-active">0</b><span>fixes served</span></div>
+        <div class="fact"><b id="f-version">0</b><span>digest version</span></div>
+        <div class="fact" id="f-exp-box"><b id="f-exposed">0</b><span>staged claims exposed</span></div>
+      </div>
+    </div>
+    <div>
+      <h2>Digest</h2>
+      <ul class="digest" id="digest"><li class="nothing">No fixes yet.</li></ul>
+    </div>
+    <div>
+      <h2>Transparency log</h2>
+      <div class="head" id="head"></div>
+      <ul class="checks" id="checks"></ul>
+      <ul class="tape" id="tape"></ul>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COLOR = { halden: "var(--halden)", orrin: "var(--orrin)", kestrel: "var(--kestrel)", tamsin: "var(--tamsin)" };
+const colorOf = (id) => COLOR[id] ?? "var(--mallory)";
+const isMallory = (id) => id.startsWith("mallory");
+const FLOOR = 0.01;
+
+let S = null; // hello payload
+let snap = null;
+let rows = new Map(); // fix key -> { key, label, header, env: [{member, void}], promoted, demoted }
+let revokedTokens = 0;
+let playing = null, played = new Set();
+let feed = [];
+let checks = new Map(); // index -> ok, plus labels
+let checkList = [];
+let seenDigest = new Set();
+
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+const nameOf = (id) => S?.cast.find((m) => m.id === id)?.name ?? id;
+const fixOf = (key) => S?.fixes.find((f) => f.key === key);
+
+function renderActs() {
+  const nav = $("acts");
+  nav.innerHTML = "";
+  for (const a of S.acts) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span class="n">${a.n}</span><span class="t">${esc(a.title)}</span><span class="b">${esc(a.blurb)}</span>`;
+    b.dataset.state = playing === a.n ? "playing" : played.has(a.n) ? "played" : "";
+    b.disabled = playing !== null && playing !== a.n;
+    b.setAttribute("aria-pressed", playing === a.n ? "true" : "false");
+    b.onclick = () => { b.blur(); play(a.n); };
+    nav.appendChild(b);
+  }
+}
+
+async function play(n) {
+  if (playing !== null) return;
+  const r = await fetch(`/act/${n}`, { method: "POST" });
+  if (r.status === 409) say("Another act is still playing.", "bad");
+}
+
+function renderCast() {
+  const ul = $("cast");
+  ul.innerHTML = "";
+  const rep = snap?.reputation ?? {};
+  const shown = S.cast.filter((m) => !isMallory(m.id) || m.id === "mallory1");
+  for (const m of shown) {
+    const h = rep[m.id]?.[0];
+    const score = h ? h.score : 0;
+    const li = document.createElement("li");
+    const mallory = isMallory(m.id);
+    const org = mallory ? S.cast.filter((x) => isMallory(x.id)).map((x) => x.org.replace(/^dns:/, "")).join(", ") : m.org.replace(/^dns:/, "");
+    const role = { founder: "Founder", newcomer: "Newcomer", sybil: "Three identities, one registrable domain" }[m.role];
+    const pct = Math.sqrt(Math.min(1, score)) * 100; // square-root scale so the 0.01 floor is visible
+    const counts = score >= FLOOR;
+    li.innerHTML = `
+      <span class="sw ${mallory ? "hatch" : ""}" style="${mallory ? "" : `background:${colorOf(m.id)}`}"></span>
+      <span class="name">${esc(mallory ? "Mallory" : m.name)}</span>
+      <span class="score num">${h ? score.toFixed(3) : "none"}</span>
+      <span class="meta">${esc(role)}${mallory ? "" : `, ${esc(m.vendor)}`}<br><span class="mono">${esc(org)}</span></span>
+      <span class="meter" aria-hidden="true"><i class="${mallory ? "hatch" : ""}" style="width:${pct}%;${mallory ? "" : `background:${colorOf(m.id)}`}"></i><span class="floor" style="left:${Math.sqrt(FLOOR) * 100}%"></span></span>
+      <span class="counts ${counts ? "yes" : ""}">${counts ? (score >= 0.5 ? "Counts, and anchors promotions" : "Counts toward promotion") : "Does not count"}</span>`;
+    ul.appendChild(li);
+  }
+}
+
+function setNow(text, tone) {
+  const p = $("now");
+  p.textContent = text;
+  p.className = "now " + (tone && tone !== "plain" ? tone : "");
+}
+
+function pushFeed(item) {
+  feed.push(item);
+  const ul = $("feed");
+  const li = document.createElement("li");
+  li.className = item.cls ?? "";
+  li.innerHTML = `<span class="tag ${item.hatch ? "hatch" : ""}" style="${item.color ? `background:${item.color}` : "background:transparent"}"></span><span class="line">${item.html}</span>`;
+  ul.prepend(li);
+  while (ul.children.length > 60) ul.lastChild.remove();
+}
+
+function say(text, tone) {
+  setNow(text, tone);
+  pushFeed({ html: esc(text), cls: "say" + (tone === "operator" ? " op" : "") });
+}
+
+function statusText(s) {
+  if (s === 0) return "no answer";
+  return `HTTP ${s}`;
+}
+
+function rowFor(key) {
+  let r = rows.get(key);
+  if (!r) {
+    const f = fixOf(key);
+    r = { key, label: f?.label ?? key, header: f?.header, env: [], promoted: false, demoted: false };
+    rows.set(key, r);
+  }
+  return r;
+}
+
+function renderRows() {
+  const box = $("rows");
+  if (rows.size === 0) return;
+  box.innerHTML = "";
+  for (const r of rows.values()) {
+    const d = document.createElement("div");
+    d.className = "row" + (r.promoted && !r.demoted ? " promoted" : "") + (r.demoted ? " demoted" : "");
+    const orgs = new Set(r.env.filter((e) => !e.void).map((e) => e.member));
+    let verdict;
+    if (r.demoted) verdict = "Demoted";
+    else if (r.promoted) verdict = "Promoted";
+    else verdict = `${orgs.size} ${orgs.size === 1 ? "identity" : "identities"}, not public`;
+    const fusing = r.promoted && !r.demoted && r.fuseUntil && Date.now() < r.fuseUntil;
+    const envelope = (e, extra) => `<span class="envelope ${isMallory(e.member) ? "hatch" : ""} ${e.void ? "void" : ""} ${extra}" title="${esc(nameOf(e.member))}" style="${isMallory(e.member) ? "" : `background:${colorOf(e.member)}`}"></span>`;
+    let envs;
+    if (fusing) envs = r.env.map((e) => envelope(e, "fusing")).join("") + `<span class="seal new" aria-label="promoted">✓</span>`;
+    else if (r.promoted && !r.demoted) envs = `<span class="seal" aria-label="promoted">✓</span>`;
+    else envs = r.env.map((e) => envelope(e, e.shown ? "" : "new")).join("");
+    for (const e of r.env) e.shown = true;
+    d.innerHTML = `<span class="label">${esc(r.label)}</span><span class="env">${envs}</span><span class="verdict">${verdict}</span>`;
+    box.appendChild(d);
+  }
+}
+
+function renderPublic() {
+  if (!snap) return;
+  const m = snap.metrics, d = snap.digest;
+  $("f-active").textContent = String(d?.claims.length ?? 0);
+  $("f-version").textContent = String(d?.digest_version ?? 0);
+  const exposed = m?.exposure?.exposed ?? 0;
+  $("f-exposed").textContent = String(exposed);
+  $("f-exp-box").classList.toggle("alarm", exposed > 0);
+
+  const ul = $("digest");
+  const live = d?.claims ?? [];
+  const off = (m?.recent ?? []).filter((r) => r.state !== "active");
+  ul.innerHTML = "";
+  if (!live.length && !off.length) ul.innerHTML = `<li class="nothing">No fixes yet. The digest stays empty until a fix is promoted.</li>`;
+  for (const c of live) {
+    const li = document.createElement("li");
+    if (!seenDigest.has(c.claim_id)) { li.className = "fresh"; seenDigest.add(c.claim_id); }
+    li.innerHTML = `<div class="what">${esc(c.fix.header ?? c.kind)} on ${esc(c.fix.symbol ?? "")}</div>
+      <div class="meta"><span class="mono">${esc(c.claim_id.slice(0, 14))}</span>, log entry ${c.log_index ?? "pending"}, versions ${esc(c.version_range)}</div>`;
+    ul.appendChild(li);
+  }
+  for (const r of off) {
+    const li = document.createElement("li");
+    li.className = "off";
+    li.innerHTML = `<div class="what"><span class="mono">${esc(r.claim_id.slice(0, 14))}</span></div><div class="meta state">${esc(r.state.replace("_", " "))}, no longer served</div>`;
+    ul.appendChild(li);
+  }
+
+  const h = snap.head;
+  $("head").innerHTML = h
+    ? `<span>Entries</span><span class="num">${h.tree_size}</span><span>Root</span><span class="mono">${esc(h.root.slice(0, 32))}…</span><span>Signed by</span><span class="mono">${esc(h.log_key.slice(0, 22))}…</span>`
+    : `<span>Head</span><span>unavailable</span>`;
+
+  const tape = $("tape");
+  tape.innerHTML = "";
+  for (const e of [...snap.entries].reverse()) {
+    const ev = e.event;
+    const li = document.createElement("li");
+    let text;
+    if (ev.type === "promotion") {
+      const here = ev.room === S.room;
+      li.className = here ? "" : "other";
+      text = here ? `Promoted ${esc(ev.fix?.header ?? ev.kind)}, by ${ev.principals.length} orgs` : `Promotion in another room`;
+    } else if (ev.type === "demotion" || ev.type === "retirement") {
+      const here = ev.room === S.room;
+      li.className = here ? "demotion" : "other";
+      text = here ? `${ev.type === "demotion" ? "Demoted" : "Retired"} <span class="mono">${esc(ev.claim_id.slice(0, 14))}</span>: ${esc(String(ev.reason).replace(/_/g, " "))}` : `${ev.type === "demotion" ? "Demotion" : "Retirement"} in another room`;
+    } else if (ev.type === "reputation_run") {
+      li.className = "other";
+      text = `Reputation run: ${Number(ev.principal_count) || 0} orgs, ${Number(ev.edge_count) || 0} edges`;
+    } else if (ev.type === "reputation_override") {
+      li.className = "override";
+      const who = S.cast.find((m) => m.org === ev.org);
+      text = `Manual reputation change: ${esc(who ? (isMallory(who.id) ? "Mallory" : who.name) : ev.org)} set to ${Number(ev.score).toFixed(2)}`;
+    } else {
+      li.className = "other";
+      text = esc(ev.type ?? "event");
+    }
+    const c = checks.get(e.index);
+    li.innerHTML = `<span class="idx num">#${e.index}</span><span>${text}</span><span class="chk ${c === undefined ? "" : c ? "ok" : "no"}">${c === undefined ? "" : c ? "✓ proven" : "✗ failed"}</span>`;
+    tape.appendChild(li);
+  }
+
+  // Rows derive promotion and demotion from the public view, so a reload shows the truth.
+  const recent = new Map((m?.recent ?? []).map((r) => [r.claim_id, r.state]));
+  for (const r of rows.values()) {
+    const inDigest = live.some((c) => c.fix.header === r.header);
+    if (inDigest) r.promoted = true;
+    if (r.promoted && !inDigest && r.claimId && recent.get(r.claimId) && recent.get(r.claimId) !== "active") r.demoted = true;
+  }
+}
+
+function renderChecks() {
+  const ul = $("checks");
+  ul.innerHTML = checkList.map((c) => `<li><span class="${c.ok ? "ok" : "no"}" style="color:var(${c.ok ? "--good" : "--bad"});font-weight:700">${c.ok ? "✓" : "✗"}</span><span>${esc(c.label)}</span></li>`).join("");
+}
+
+function apply(ev, live) {
+  switch (ev.type) {
+    case "act":
+      playing = ev.n;
+      setNow(ev.blurb);
+      pushFeed({ html: `<strong>Act ${ev.n}: ${esc(ev.title)}</strong>` });
+      renderActs();
+      break;
+    case "act_done":
+      played.add(ev.n);
+      playing = null;
+      renderActs();
+      break;
+    case "say":
+      say(ev.text, ev.tone);
+      break;
+    case "operator":
+      pushFeed({ html: `Operator: ${esc(ev.text)}`, cls: "op" });
+      break;
+    case "stage": {
+      const r = rowFor(ev.fix);
+      const revoked = ev.member === "kestrel" && revokedTokens > 0 && ev.fix === "poison";
+      r.env.push({ member: ev.member, void: revoked, shown: !live });
+      pushFeed({
+        html: `${esc(nameOf(ev.member))} staged “${esc(ev.label)}” <span class="st">${statusText(ev.status)}${revoked ? ", leaked token" : ""}</span>`,
+        color: isMallory(ev.member) ? null : colorOf(ev.member),
+        hatch: isMallory(ev.member),
+      });
+      renderRows();
+      break;
+    }
+    case "promoted": {
+      const r = rowFor(ev.fix);
+      if (live && !r.promoted) { r.fuseUntil = Date.now() + 1300; setTimeout(renderRows, 1350); }
+      r.promoted = true;
+      r.claimId = ev.claim_id;
+      renderRows();
+      break;
+    }
+    case "receipt":
+      pushFeed({
+        html: `${esc(nameOf(ev.member))} sent a receipt: ${ev.resolved ? `<span class="ok">it worked</span>` : `<span class="no">it failed</span>`} <span class="st">${statusText(ev.status)}</span>`,
+        color: colorOf(ev.member),
+      });
+      break;
+    case "revoke":
+      revokedTokens++;
+      pushFeed({ html: `${esc(nameOf(ev.member))} revoked its leaked agent key <span class="st">${statusText(ev.status)}</span>`, color: colorOf(ev.member) });
+      break;
+    case "ticket":
+      pushFeed({
+        html: `${esc(nameOf(ev.member))}, ${esc(ev.label)}: live connection ${ev.status === 200 ? `<span class="ok">opened</span>` : `<span class="no">refused</span>`} <span class="st">${statusText(ev.status)}</span>`,
+        color: colorOf(ev.member),
+      });
+      break;
+    case "check":
+      checkList.push({ label: ev.label, ok: ev.ok });
+      if (typeof ev.index === "number") checks.set(ev.index, ev.ok);
+      renderChecks();
+      renderPublic();
+      break;
+    case "snapshot":
+      snap = ev.snapshot;
+      renderPublic();
+      renderRows();
+      renderCast();
+      break;
+  }
+}
+
+function connect() {
+  const es = new EventSource("/stream");
+  es.onmessage = (m) => {
+    const ev = JSON.parse(m.data);
+    if (ev.type === "hello") {
+      S = ev;
+      snap = ev.snapshot;
+      rows = new Map(); feed = []; checks = new Map(); checkList = []; played = new Set(); revokedTokens = 0;
+      $("feed").innerHTML = "";
+      $("rows").innerHTML = `<p class="empty-vault">Empty. When an agent finds a fix it lands here, out of everyone else's sight.</p>`;
+      playing = null;
+      for (const j of ev.journal) apply(j, false);
+      if (ev.busy && playing === null) playing = -1;
+      $("room").textContent = ev.room;
+      renderActs(); renderCast(); renderPublic(); renderRows(); renderChecks();
+      return;
+    }
+    apply(ev, true);
+  };
+  es.onopen = () => { $("dot").classList.add("live"); $("conn").textContent = "Live"; };
+  es.onerror = () => { $("dot").classList.remove("live"); $("conn").textContent = "Reconnecting"; };
+}
+
+const PRESENT = new URLSearchParams(location.search).get("present") === "1";
+document.documentElement.classList.toggle("present", PRESENT);
+
+// The next act is the first one not played yet; nothing happens while an act is running (its buttons are disabled).
+function playNext() {
+  if (!S || playing !== null) return;
+  const next = S.acts.find((a) => !played.has(a.n));
+  if (next) play(next.n);
+}
+
+document.addEventListener("keydown", (e) => {
+  const t = e.target;
+  const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= 6) { play(n); return; }
+  if (!PRESENT) return;
+  const inActs = t instanceof HTMLElement && !!t.closest("#acts");
+  const nativeAct = t instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(t.tagName) && !inActs;
+  if (e.key === "ArrowRight") { e.preventDefault(); playNext(); }
+  // Space on a focused non-act button or link keeps its native meaning; on #acts it advances to the next unplayed act.
+  else if (e.key === " " && !nativeAct) { e.preventDefault(); playNext(); }
+});
+
+connect();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+name: Blindfold Zero-Secret OIDC Harvest
+
+on:
+  workflow_call:
+    inputs:
+      gateway_url:
+        description: Blindfold gateway base URL
+        required: false
+        type: string
+        default: https://api.blindfold.dev
+      audience:
+        description: GitHub Actions OIDC audience verified by POST /v1/principals/verify/oidc
+        required: false
+        type: string
+        default: blindfold
+      vendor:
+        description: Model vendor label embedded in the locally minted 24h AgentToken
+        required: false
+        type: string
+        default: anthropic
+      harness:
+        description: Coding-agent harness label embedded in the locally minted 24h AgentToken
+        required: false
+        type: string
+        default: claude-code
+  workflow_dispatch:
+    inputs:
+      gateway_url:
+        description: Blindfold gateway base URL
+        required: false
+        type: string
+        default: https://api.blindfold.dev
+      audience:
+        description: GitHub Actions OIDC audience verified by POST /v1/principals/verify/oidc
+        required: false
+        type: string
+        default: blindfold
+
+# id-token: write exposes ACTIONS_ID_TOKEN_REQUEST_URL & ACTIONS_ID_TOKEN_REQUEST_TOKEN
+# so `cli.mjs login --oidc` requests an audience=blindfold JWT directly from GitHub OIDC,
+# binds an ephemeral on-runner Ed25519 public key to gh:${repository_owner}, and mints
+# a 24h AgentToken locally offline — zero stored secrets, zero server-held private keys.
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  blindfold-oidc-attest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Zero-secret OIDC org attestation & local 24h AgentToken mint
+        env:
+          BLINDFOLD_GATEWAY: ${{ inputs.gateway_url || 'https://api.blindfold.dev' }}
+          BLINDFOLD_AUDIENCE: ${{ inputs.audience || 'blindfold' }}
+          BLINDFOLD_VENDOR: ${{ inputs.vendor || 'anthropic' }}
+          BLINDFOLD_HARNESS: ${{ inputs.harness || 'claude-code' }}
+        run: |
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "::error::ACTIONS_ID_TOKEN_REQUEST_URL is unset; ensure permissions.id-token: write is granted."
+            exit 1
+          fi
+          # cli.mjs login --oidc fetches `${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=${BLINDFOLD_AUDIENCE}`,
+          # sends ONLY the public Ed25519 key to POST /v1/principals/verify/oidc, and signs the 24h AgentToken locally.
+          node packages/mcp-local/dist/cli.mjs login \
+            --oidc \
+            --audience "${BLINDFOLD_AUDIENCE}" \
+            --vendor "${BLINDFOLD_VENDOR}" \
+            --harness "${BLINDFOLD_HARNESS}" \
+            --gateway "${BLINDFOLD_GATEWAY}"
+
+      - name: Scan repository dependencies against verified room digests
+        env:
+          BLINDFOLD_GATEWAY: ${{ inputs.gateway_url || 'https://api.blindfold.dev' }}
+        run: |
+          node packages/mcp-local/dist/cli.mjs scan --gateway "${BLINDFOLD_GATEWAY}"

@@ -1,0 +1,140 @@
+/* Convergent Memory design tokens. See README.md for the rules.
+ * Light is the default; dark follows prefers-color-scheme; <html data-theme="dark|light"> forces one.
+ * The dark set appears twice (media query + [data-theme=dark]) because CSS cannot share a block between them;
+ * test/contrast.test.mjs asserts the two copies are identical. Only edit token values in this package. */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* surfaces and text */
+  --surface-0: #e6eaee; /* mist: page background */
+  --surface-1: #f8fafb; /* paper: public record, cards */
+  --ink-1: #18222c;
+  --ink-2: #4a5663;
+  --ink-3: #5f6a76;
+  --rule: #c9d1d8;
+
+  /* sealed (staging) regions ONLY */
+  --vault: #262b50;
+  --vault-2: #323866;
+  --vault-border: #262b50;
+  --vault-ink: #c9cdf0;
+  --vault-ink-2: #adb2de;
+
+  /* verdicts: always pair with a text label or icon */
+  --good: #2a7052;
+  --bad: #b23a2b;
+  --warn: #8a5a00;
+
+  /* per-org identity (theater, room page) */
+  --org-1: #b8661a; /* halden */
+  --org-2: #2f7fc1; /* orrin */
+  --org-3: #2f8a64; /* kestrel */
+  --org-4: #b5509a; /* tamsin */
+  --org-5: #6f7480; /* mallory */
+
+  /* charts only */
+  --series-0: #0072b2;
+  --series-1: #c25400;
+  --series-2: #007a5a;
+  --series-3: #8a4fb8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --surface-0: #11151b;
+    --surface-1: #1a2029;
+    --ink-1: #e8ecf1;
+    --ink-2: #a9b3bf;
+    --ink-3: #8a94a0;
+    --rule: #2c3440;
+
+    --vault: #2a3170;
+    --vault-2: #353d88;
+    --vault-border: #7b84cf;
+    --vault-ink: #c9cdf0;
+    --vault-ink-2: #b0b6e4;
+
+    --good: #5fd68d;
+    --bad: #ff7b80;
+    --warn: #e6b450;
+
+    --org-1: #f0a050;
+    --org-2: #6cb0e8;
+    --org-3: #5cc79c;
+    --org-4: #d985bf;
+    --org-5: #a0a4ae;
+
+    --series-0: #56b4e9;
+    --series-1: #f0955a;
+    --series-2: #4fd1a1;
+    --series-3: #c9a0f0;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-0: #11151b;
+  --surface-1: #1a2029;
+  --ink-1: #e8ecf1;
+  --ink-2: #a9b3bf;
+  --ink-3: #8a94a0;
+  --rule: #2c3440;
+
+  --vault: #2a3170;
+  --vault-2: #353d88;
+  --vault-border: #7b84cf;
+  --vault-ink: #c9cdf0;
+  --vault-ink-2: #b0b6e4;
+
+  --good: #5fd68d;
+  --bad: #ff7b80;
+  --warn: #e6b450;
+
+  --org-1: #f0a050;
+  --org-2: #6cb0e8;
+  --org-3: #5cc79c;
+  --org-4: #d985bf;
+  --org-5: #a0a4ae;
+
+  --series-0: #56b4e9;
+  --series-1: #f0955a;
+  --series-2: #4fd1a1;
+  --series-3: #c9a0f0;
+}
+
+/* Theme-independent: type, spacing, radii, motion. */
+:root {
+  --display: "Gloock", "Iowan Old Style", Georgia, serif;
+  --ui: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+  /* type scale (px) */
+  --fs-1: 12px;
+  --fs-2: 13px;
+  --fs-3: 15px;
+  --fs-4: 18px;
+  --fs-5: 22px;
+  --fs-6: 28px;
+  --fs-7: 40px;
+
+  /* spacing scale (px) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  /* radii (px) */
+  --radius-badge: 4px;
+  --radius-row: 9px;
+  --radius-panel: 14px;
+
+  --focus: var(--series-0);
+  --t-fast: 150ms;
+}

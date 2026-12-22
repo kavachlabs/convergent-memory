@@ -1,0 +1,42 @@
+# Local LB. In production this terminates TLS; here plain HTTP on :8080.
+{
+	admin off
+}
+
+# Public listener (published on the host loopback). N9: RoomsService RPC is never served here.
+:8080 {
+	@internal path /v1/internal/*
+	respond @internal "{\"error\":\"not_found\"}" 404
+
+	reverse_proxy node1:8787 node2:8787 node3:8787 {
+		lb_policy round_robin
+		lb_try_duration 5s
+		# GET /ready is served on the CLUSTER port (7000), not the http port.
+		health_uri /ready
+		health_port 7000
+		health_interval 2s
+		health_timeout 1s
+		health_status 200
+		fail_duration 10s
+	}
+}
+
+# Internal listener: not published to the host, reachable only on the "drill" network, and only from the dream worker
+# (198.51.100.60). It serves /v1/internal/rooms/* (RoomsService over HTTP) and /v1/log/* for the dream worker; the
+# nodes additionally check the source (INTERNAL_ALLOWED_IPS) and the bearer ROOMS_RPC_TOKEN.
+:8081 {
+	@dream remote_ip 198.51.100.60
+	handle @dream {
+		reverse_proxy node1:8787 node2:8787 node3:8787 {
+			lb_policy round_robin
+			lb_try_duration 5s
+			health_uri /ready
+			health_port 7000
+			health_interval 2s
+			health_timeout 1s
+			health_status 200
+			fail_duration 10s
+		}
+	}
+	respond "{\"error\":\"not_found\"}" 404
+}

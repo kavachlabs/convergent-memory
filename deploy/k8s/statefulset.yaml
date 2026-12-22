@@ -1,0 +1,80 @@
+# SKETCH, not a tested manifest. Three workerd cluster nodes as a StatefulSet with stable DNS names.
+# Prereqs: Secret rooms-cluster-key (key: cluster-key, >= 32 bytes), bucket creds via Pod Identity / IRSA
+# (preferred: short-lived, workerd reads the EKS Pod Identity / ECS endpoint) or Secret rooms-bucket-creds.
+# Keep the cluster port (7000) behind a NetworkPolicy: peers only. Terminate TLS at the Ingress / LB.
+apiVersion: v1
+kind: Service
+metadata: { name: rooms-peers }
+spec:
+  clusterIP: None                       # headless: rooms-0.rooms-peers, rooms-1.rooms-peers, ...
+  publishNotReadyAddresses: true        # peers must resolve each other before they are Ready
+  selector: { app: rooms }
+  ports: [{ name: cluster, port: 7000 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: rooms }
+spec:
+  selector: { app: rooms }
+  ports: [{ name: http, port: 80, targetPort: 8787 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: rooms }
+spec:
+  serviceName: rooms-peers
+  replicas: 3
+  podManagementPolicy: Parallel
+  updateStrategy:
+    type: RollingUpdate                 # one pod at a time, reverse ordinal; each waits for /ready (readinessProbe)
+  selector: { matchLabels: { app: rooms } }
+  template:
+    metadata: { labels: { app: rooms } }
+    spec:
+      # Must exceed WORKERD_CLUSTER_STOP_TIMEOUT_MS (8 s) + WORKERD_SHUTDOWN_DELAY_MS (5 s here) + drain.
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532 }
+      containers:
+        - name: workerd
+          image: registry.example.com/rooms-workerd:TAG   # FROM cloudflare/workerd + COPY wrangler.jsonc (ADAPTER=workerd) dist/ /app
+          args:
+            - --experimental
+            - --data-dir=/data
+            - --env-file=/run/secrets/rooms/rooms.env   # LOG_SIGNING_KEY, EVENTS_TOKEN, ROOMS_RPC_TOKEN, ... (Secret rooms-env)
+            - --cluster-addr=0.0.0.0:7000
+            - --cluster-advertise=$(POD_NAME).rooms-peers.$(POD_NAMESPACE).svc.cluster.local:7000
+          env:
+            - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
+            - { name: POD_NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+            - { name: WORKERD_CLUSTER_BUCKET, value: "s3://rooms-cluster/prod" }
+            - { name: WORKERD_CLUSTER_KEY_FILE, value: /run/secrets/cluster/cluster-key }
+            - { name: WORKERD_CLUSTER_STOP_TIMEOUT_MS, value: "8000" }
+            - { name: WORKERD_SHUTDOWN_DELAY_MS, value: "5000" }   # keep serving while the LB notices /ready=503
+            - { name: AWS_REGION, value: auto }
+            - { name: AWS_ENDPOINT_URL, value: "https://<account>.r2.cloudflarestorage.com" }
+            - { name: AWS_CREDENTIALS_FILE, value: /run/secrets/bucket/creds }
+          ports:
+            - { name: http, containerPort: 8787 }
+            - { name: cluster, containerPort: 7000 }
+          readinessProbe:               # /ready is served on the CLUSTER port, not the http port
+            httpGet: { path: /ready, port: 7000 }
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:                # lenient: a fenced instance exits by itself, kubelet restarts it
+            httpGet: { path: /v1/healthz, port: 8787 }
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: cluster-key, mountPath: /run/secrets/cluster, readOnly: true }
+            - { name: bucket-creds, mountPath: /run/secrets/bucket, readOnly: true }
+            - { name: rooms-env, mountPath: /run/secrets/rooms, readOnly: true }
+      volumes:
+        - { name: rooms-env, secret: { secretName: rooms-env } }
+        - { name: cluster-key, secret: { secretName: rooms-cluster-key } }
+        - { name: bucket-creds, secret: { secretName: rooms-bucket-creds } }
+  volumeClaimTemplates:
+    - metadata: { name: data }          # do-storage cache only; the bucket is the source of truth
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 5Gi } }

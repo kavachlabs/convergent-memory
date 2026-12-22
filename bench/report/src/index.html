@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Convergent Memory Bench — Kavach Labs</title>
+    <meta
+      name="description"
+      content="Empirical evaluation of blind-staged, closed-schema shared memory across 250 polyglot breaking-change tasks (including 50 real clang++ C++23 tasks) and 5 models across 4 coding-agent labs (3,750 live runs)."
+    />
+    <link rel="canonical" href="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench" />
+    <meta property="og:title" content="Convergent Memory Bench — Kavach Labs" />
+    <meta
+      property="og:description"
+      content="Verifiable shared memory beats lagging docs by 6.3× across 250 blind API-drift tasks (3,750 live runs, 5 models, 4 labs): pooled accuracy climbs 73.0% → 85.1% (+12.2 pp, p = 1.14×10⁻³²), Sonnet 5.6 hits 88.0% (+30/−0), and $0.042/M GLM 5.3 Flash hits 83.2%."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Kavach Labs" />
+    <meta property="og:url" content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench" />
+    <meta
+      property="og:image"
+      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Convergent Memory Bench 5-model leaderboard showing +12.2 pp pooled lift (73.0% to 85.1%, p = 1.14e-32) across 250 blind API-drift tasks and 3,750 live runs"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Convergent Memory Bench — Kavach Labs" />
+    <meta
+      name="twitter:description"
+      content="Verifiable shared memory beats lagging docs by 6.3× across 250 blind API-drift tasks (3,750 live runs, 5 models): Sonnet 5.6 hits 88.0% (+30/−0), $0.042/M GLM 5.3 Flash hits 83.2%."
+    />
+    <meta
+      name="twitter:image"
+      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png"
+    />
+    <link rel="icon" type="image/svg+xml" href="/benchmarks/convergent-memory-bench/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/benchmarks/convergent-memory-bench/styles.css" />
+  </head>
+  <body>
+    <div class="top-bar-wrap">
+      <header class="top-bar">
+        <div class="brand-group">
+          <a
+            class="brand-home-link"
+            href="https://www.thekavachlabs.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Kavach Labs Home"
+          >
+            <img
+              class="brand-lockup"
+              src="/benchmarks/convergent-memory-bench/kavachlabs-banner-dark.svg"
+              alt="kavachlabs"
+            />
+          </a>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <a class="brand-sub-link" href="#report">Benchmarks</a>
+        </div>
+        <nav class="top-nav" aria-label="Primary navigation">
+          <a href="#report" data-view-link="report" class="is-active">Report</a>
+          <a href="#tasks" data-view-link="tasks">Tasks</a>
+          <a href="#s5">Intra-Org</a>
+          <a href="#s7">Dataset</a>
+          <a href="#s8">Citation</a>
+          <a href="https://github.com/kavachlabs/convergent-memory" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a class="top-cta" href="#s7">Run Benchmark ↗</a>
+        </nav>
+      </header>
+    </div>
+
+    <section class="first-screen">
+      <div class="hero">
+        <h1>Convergent Memory Bench</h1>
+        <p class="hero-deck">
+          Measuring when blind-verified shared memory helps coding agents survive post-release SDK breaking changes—and
+          when lagging official documentation actively makes them worse.
+        </p>
+        <div class="hero-meta">
+          <span class="hero-meta-left">Kavach Labs Research</span>
+          <span class="hero-meta-right" id="hero-meta-stats">
+            December 22, 2026 · 250 Polyglot Tasks · 3,750 Live Runs · 5 Models
+          </span>
+        </div>
+      </div>
+
+      <figure class="headline-art">
+        <svg
+          class="hero-art-svg"
+          viewBox="0 0 1200 412"
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label="Animated pen-and-ink illustration of coding agents across six ecosystems streaming verified fixes into a central Blind Vault and RFC 6962 Merkle archive while a rogue Sybil poison packet is deflected at the outer shield and verified one-turn heals sweep back out to active agents"
+        >
+          <!-- Layer 1: Subtle Atmospheric Sky Specks & Horizon Ripples -->
+          <g class="sky">
+            <circle class="sky-dot" cx="92" cy="68" r="1.2" />
+            <circle class="sky-dot" cx="152" cy="46" r="0.9" />
+            <circle class="sky-dot" cx="256" cy="54" r="1.1" />
+            <circle class="sky-dot" cx="478" cy="42" r="1.0" />
+            <circle class="sky-dot" cx="566" cy="58" r="0.9" />
+            <circle class="sky-dot" cx="696" cy="44" r="1.2" />
+            <circle class="sky-dot" cx="932" cy="52" r="1.0" />
+            <circle class="sky-dot" cx="1058" cy="64" r="1.2" />
+            <circle class="sky-dot" cx="1116" cy="118" r="0.9" />
+            <circle class="sky-dot" cx="84" cy="154" r="1.0" />
+            <circle class="sky-dot" cx="1138" cy="242" r="1.1" />
+            <circle class="sky-dot" cx="242" cy="378" r="0.9" />
+            <circle class="sky-dot" cx="968" cy="376" r="1.1" />
+            <circle class="sky-gain" cx="286" cy="132" r="1.6" />
+            <circle class="sky-gain" cx="732" cy="114" r="1.5" />
+            <circle class="sky-gain" cx="924" cy="134" r="1.6" />
+            <circle class="sky-gain" cx="600" cy="82" r="1.7" />
+            <circle class="sky-loss" cx="112" cy="304" r="1.6" />
+            <circle class="sky-loss" cx="248" cy="296" r="1.4" />
+            <path class="h" d="M 110 88 Q 124 85 138 88" />
+            <path class="h" d="M 1034 86 Q 1050 83 1066 86" />
+            <path class="h" d="M 454 378 Q 470 375 486 378" />
+            <path class="h" d="M 716 378 Q 734 375 750 378" />
+          </g>
+
+          <!-- Layer 2: 6 Inbound Verified Diff Streams + 1 Rogue Sybil Poison Lane -->
+          <g class="posts">
+            <!-- 0: TS (top-left) -> Vault -->
+            <path id="cm-in-0" class="flow" d="M 416 96 Q 484 82 522 150" />
+            <!-- 1: C++23 (mid-left) -> Vault -->
+            <path id="cm-in-1" class="flow" d="M 244 192 Q 382 146 516 188" />
+            <!-- 2: Python (bottom-left) -> Vault -->
+            <path id="cm-in-2" class="flow" d="M 392 316 Q 452 270 516 234" />
+            <!-- 3: Rust (top-right) -> Vault -->
+            <path id="cm-in-3" class="flow" d="M 784 96 Q 716 82 678 150" />
+            <!-- 4: Go (mid-right) -> Vault -->
+            <path id="cm-in-4" class="flow" d="M 956 192 Q 818 146 684 188" />
+            <!-- 5: CLI (bottom-right) -> Vault -->
+            <path id="cm-in-5" class="flow" d="M 808 316 Q 748 270 684 234" />
+            <!-- Rogue Sybil poison trajectory -> terminates at outer cryptographic shield arc -->
+            <path id="cm-poison-path" class="flow-poison" d="M 178 332 Q 332 304 484 274" />
+          </g>
+
+          <!-- Layer 3: Monoline Pen-and-Ink Archipelago & Central Blind Vault -->
+          <g class="scene">
+            <!-- ===== CENTRAL MONUMENT: Blind Vault + RFC 6962 Merkle Archive ===== -->
+            <!-- Water ripples under central plinth -->
+            <path class="h" d="M 508 344 Q 536 339 566 344 M 628 346 Q 660 341 692 346 M 548 356 Q 598 351 648 356" />
+            <!-- Plinth pilings & cross-bracing -->
+            <path class="k thin" d="M 522 296 L 516 340 M 566 304 L 564 344 M 634 304 L 636 344 M 678 296 L 684 340" />
+            <path class="h" d="M 521 312 L 565 326 M 565 312 L 520 328 M 635 312 L 680 326 M 680 312 L 635 328 M 565 322 L 635 322" />
+            <!-- Circular offshore observation plinth -->
+            <ellipse class="k fp" cx="600" cy="292" rx="108" ry="22" />
+            <path class="k" d="M 492 292 L 492 299 A 108 22 0 0 0 708 299 L 708 292" />
+            <path class="h" d="M 508 295 L 508 302 M 532 301 L 532 308 M 562 305 L 562 312 M 600 307 L 600 314 M 638 305 L 638 312 M 668 301 L 668 308 M 692 295 L 692 302" />
+
+            <!-- Vault support legs onto plinth -->
+            <path class="k fp" d="M 544 264 L 544 290 L 552 290 L 552 264 Z" />
+            <path class="k fp" d="M 648 264 L 648 290 L 656 290 L 656 264 Z" />
+
+            <!-- Main Vault & Merkle Archive Cabinet -->
+            <rect class="k fp" x="514" y="132" width="172" height="132" rx="2" />
+            <rect class="k thin fsoft" x="519" y="137" width="162" height="21" />
+            <text x="526" y="151" font-family="IBM Plex Mono, monospace" font-size="8.6" font-weight="600" fill="#111318">BLIND VAULT · K≥3</text>
+            <!-- 3 Quorum Lock Pips -->
+            <circle class="merkle-pop fgain" style="--d:0.2s" cx="652" cy="147.5" r="3.1" />
+            <circle class="merkle-pop fgain" style="--d:1.5s" cx="662.5" cy="147.5" r="3.1" />
+            <circle class="merkle-pop fgain" style="--d:2.8s" cx="673" cy="147.5" r="3.1" />
+
+            <!-- Center vertical divider inside cabinet -->
+            <line class="k thin" x1="598" y1="162" x2="598" y2="258" />
+
+            <!-- Left Compartment: Concentric Blindfold Vault Aperture -->
+            <circle class="k thin fp" cx="556" cy="204" r="30" />
+            <circle class="vault-dial k thin" cx="556" cy="204" r="24" stroke-dasharray="3 3.5" />
+            <circle class="fink" cx="556" cy="204" r="16.5" />
+            <!-- Blindfold bar slit inside obsidian iris -->
+            <rect x="546.5" y="201.5" width="19" height="5" rx="1" fill="#5eead4" />
+            <circle cx="556" cy="204" r="1.8" fill="#111318" />
+            <text x="556" y="249" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.8" font-weight="600" fill="#525866">WRITE-ONLY</text>
+
+            <!-- Right Compartment: Live RFC 6962 Merkle Ledger -->
+            <line class="k thin" x1="612" y1="216" x2="625" y2="196" />
+            <line class="k thin" x1="636" y1="216" x2="625" y2="196" />
+            <line class="k thin" x1="646" y1="216" x2="658" y2="196" />
+            <line class="k thin" x1="670" y1="216" x2="658" y2="196" />
+            <line class="k" style="stroke:#0f766e" x1="625" y1="196" x2="641" y2="177" />
+            <line class="k" style="stroke:#0f766e" x1="658" y1="196" x2="641" y2="177" />
+            <circle class="k thin fp" cx="612" cy="216" r="3" />
+            <circle class="merkle-pop fgain" style="--d:0.9s" cx="636" cy="216" r="3.4" />
+            <circle class="k thin fp" cx="646" cy="216" r="3" />
+            <circle class="merkle-pop fgain" style="--d:3.4s" cx="670" cy="216" r="3.4" />
+            <circle class="k thin fp" cx="625" cy="196" r="3.4" />
+            <circle class="fgain" cx="658" cy="196" r="3.4" />
+            <circle class="merkle-pop fgain" style="--d:1.8s" cx="641" cy="177" r="4.6" stroke="#fafaf7" stroke-width="1.3" />
+            <!-- Promoted FixKind sticky cards beneath Merkle tree -->
+            <rect class="k thin fp" x="606" y="227" width="19" height="14" rx="1" />
+            <path class="h" d="M 609 232 H 621 M 609 236 H 618" />
+            <rect class="merkle-pop fgain" style="--d:0.5s" x="629" y="227" width="19" height="14" rx="1" stroke="#111318" stroke-width="0.9" />
+            <path d="M 632 232 H 644 M 632 236 H 641" stroke="#fafaf7" stroke-width="0.9" stroke-linecap="round" />
+            <rect class="k thin fp" x="652" y="227" width="19" height="14" rx="1" />
+            <path class="h" d="M 655 232 H 667 M 655 236 H 664" />
+            <text x="640" y="253" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.8" font-weight="600" fill="#0f766e">RFC 6962</text>
+
+            <!-- Outer Cryptographic Shield Arc on lower-left perimeter of Vault -->
+            <path d="M 498 250 Q 478 274 496 300" fill="none" stroke="#111318" stroke-width="1.2" stroke-dasharray="2.5 2.5" opacity="0.65" />
+            <circle class="shield-ring" cx="485" cy="274" r="10" />
+            <path class="shield-x" d="M 480.5 269.5 L 489.5 278.5 M 489.5 269.5 L 480.5 278.5" />
+
+            <!-- ===== STATION 0 (Top-Left): TypeScript / Web ===== -->
+            <g class="station" transform="translate(362, 108)">
+              <path class="h" d="M -38 30 Q -14 27 8 30 M 18 31 Q 36 28 46 31" />
+              <path class="k thin" d="M -36 8 L -38 28 M 0 11 L 0 30 M 36 8 L 38 28" />
+              <path class="h" d="M -36 16 L 0 24 M 0 16 L 36 24" />
+              <ellipse class="k fp" cx="0" cy="0" rx="50" ry="12" />
+              <path class="k thin" d="M -50 0 L -50 4 A 50 12 0 0 0 50 4 L 50 0" />
+              <!-- Mini Browser/API Terminal -->
+              <rect class="k fp" x="-26" y="-30" width="32" height="24" rx="1.5" />
+              <line class="k thin" x1="-26" y1="-24" x2="6" y2="-24" />
+              <circle class="fink" cx="-22" cy="-27" r="1" />
+              <circle class="fink" cx="-18" cy="-27" r="1" />
+              <path class="h" d="M -21 -18 H -2 M -21 -14 H -8 M -21 -10 H 1" />
+              <path class="k thin" d="M -10 -6 L -10 -1 M -17 -1 H -3" />
+              <!-- Mini Coding Agent Robot -->
+              <g transform="translate(22, -2)">
+                <line class="k thin" x1="0" y1="-23" x2="0" y2="-28" />
+                <circle class="fgain" cx="0" cy="-29.5" r="2.2" stroke="#111318" stroke-width="0.8" />
+                <rect class="k fp" x="-7" y="-23" width="14" height="10" rx="2.5" />
+                <circle class="fink" cx="-2.6" cy="-18" r="1.1" />
+                <circle class="fink" cx="2.6" cy="-18" r="1.1" />
+                <rect class="k fp" x="-6" y="-12" width="12" height="10" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2 M 4 -2 L 4 2" />
+              </g>
+              <text class="tag-txt" x="0" y="42" text-anchor="middle">TS · 89</text>
+            </g>
+
+            <!-- ===== STATION 1 (Mid-Left): C++23 / Native Compiler (Receives Heal Arc 0!) ===== -->
+            <g class="station" transform="translate(184, 206)">
+              <path class="h" d="M -46 34 Q -18 30 14 34 M 24 35 Q 44 32 54 35" />
+              <path class="k thin" d="M -42 9 L -44 32 M -10 12 L -10 34 M 14 12 L 14 34 M 42 9 L 44 32" />
+              <path class="h" d="M -42 18 L -10 28 M -10 18 L 14 28 M 14 18 L 42 28" />
+              <ellipse class="k fp" cx="0" cy="0" rx="56" ry="13.5" />
+              <path class="k thin" d="M -56 0 L -56 5 A 56 13.5 0 0 0 56 5 L 56 0" />
+              <!-- Mini C++23 Compiler Tower & Hexagon Rig -->
+              <rect class="k fp" x="-36" y="-36" width="36" height="32" rx="1.5" />
+              <polygon class="k thin fsoft" points="-18,-31 -9,-26 -9,-16 -18,-11 -27,-16 -27,-26" />
+              <text x="-18" y="-18.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" font-weight="700" fill="#111318">C++</text>
+              <line class="k thin" x1="-36" y1="-9" x2="0" y2="-9" />
+              <path class="h" d="M -32 -6 H -6" />
+              <!-- Featured C++ Coding Agent Robot (#cm-actor-cpp) -->
+              <g id="cm-actor-cpp" transform="translate(26, -2)">
+                <line class="k thin" x1="0" y1="-25" x2="0" y2="-31" />
+                <circle class="lit-gain" style="--d:0.4s" cx="0" cy="-32.8" r="2.7" />
+                <rect class="k fp" x="-7.5" y="-25" width="15" height="11" rx="2.5" />
+                <circle class="fink" cx="-2.8" cy="-19.5" r="1.15" />
+                <circle class="fink" cx="2.8" cy="-19.5" r="1.15" />
+                <rect class="k fp" x="-6.5" y="-13" width="13" height="11" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2.5 M 4 -2 L 4 2.5 M 6.5 -9 L 13 -12" />
+                <!-- Tiny held patch card -->
+                <rect class="k thin fp" x="12" y="-18" width="9" height="8" rx="0.8" />
+              </g>
+              <text class="tag-txt" x="0" y="46" text-anchor="middle">C++23 · 50</text>
+            </g>
+
+            <!-- ===== STATION 2 (Bottom-Left): Python / PyPI ===== -->
+            <g class="station" transform="translate(352, 330)">
+              <path class="h" d="M -38 30 Q -14 26 12 30 M 22 31 Q 38 28 46 31" />
+              <path class="k thin" d="M -36 8 L -38 28 M 0 11 L 0 30 M 36 8 L 38 28" />
+              <path class="h" d="M -36 16 L 0 24 M 0 16 L 36 24" />
+              <ellipse class="k fp" cx="0" cy="0" rx="50" ry="12" />
+              <path class="k thin" d="M -50 0 L -50 4 A 50 12 0 0 0 50 4 L 50 0" />
+              <!-- Mini Python Notebook & Flask -->
+              <rect class="k fp" x="-30" y="-28" width="26" height="24" rx="1.5" />
+              <path class="h" d="M -26 -22 H -8 M -26 -17 H -12 M -26 -12 H -10" />
+              <path class="k thin fp" d="M 0 -24 L 6 -24 L 6 -16 L 12 -4 L -6 -4 L 0 -16 Z" />
+              <!-- Mini Coding Agent Robot -->
+              <g transform="translate(24, -2)">
+                <line class="k thin" x1="0" y1="-23" x2="0" y2="-28" />
+                <circle class="fgain" cx="0" cy="-29.5" r="2.2" stroke="#111318" stroke-width="0.8" />
+                <rect class="k fp" x="-7" y="-23" width="14" height="10" rx="2.5" />
+                <circle class="fink" cx="-2.6" cy="-18" r="1.1" />
+                <circle class="fink" cx="2.6" cy="-18" r="1.1" />
+                <rect class="k fp" x="-6" y="-12" width="12" height="10" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2 M 4 -2 L 4 2" />
+              </g>
+              <text class="tag-txt" x="0" y="42" text-anchor="middle">PYTHON · 44</text>
+            </g>
+
+            <!-- ===== STATION 3 (Top-Right): Rust / Crates (Receives Heal Arc 1!) ===== -->
+            <g class="station" transform="translate(838, 108)">
+              <path class="h" d="M -42 30 Q -16 27 10 30 M 20 31 Q 38 28 46 31" />
+              <path class="k thin" d="M -36 8 L -38 28 M 0 11 L 0 30 M 36 8 L 38 28" />
+              <path class="h" d="M -36 16 L 0 24 M 0 16 L 36 24" />
+              <ellipse class="k fp" cx="0" cy="0" rx="50" ry="12" />
+              <path class="k thin" d="M -50 0 L -50 4 A 50 12 0 0 0 50 4 L 50 0" />
+              <!-- Featured Rust Coding Agent Robot (#cm-actor-rs) -->
+              <g id="cm-actor-rs" transform="translate(-24, -2)">
+                <line class="k thin" x1="0" y1="-23" x2="0" y2="-29" />
+                <circle class="lit-gain" style="--d:3.1s" cx="0" cy="-30.8" r="2.6" />
+                <rect class="k fp" x="-7" y="-23" width="14" height="10" rx="2.5" />
+                <circle class="fink" cx="-2.6" cy="-18" r="1.1" />
+                <circle class="fink" cx="2.6" cy="-18" r="1.1" />
+                <rect class="k fp" x="-6" y="-12" width="12" height="10" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2 M 4 -2 L 4 2" />
+              </g>
+              <!-- Mini Cargo Crate & Gear -->
+              <rect class="k fp" x="-2" y="-24" width="22" height="20" rx="1" />
+              <path class="k thin" d="M -2 -14 H 20 M 9 -24 V -4" />
+              <circle class="k thin fsoft" cx="24" cy="-24" r="7" stroke-dasharray="2.5 2" />
+              <circle class="k thin fp" cx="24" cy="-24" r="3" />
+              <text class="tag-txt" x="0" y="42" text-anchor="middle">RUST · 24</text>
+            </g>
+
+            <!-- ===== STATION 4 (Mid-Right): Go / Cloud RPC (Receives Heal Arc 2!) ===== -->
+            <g class="station" transform="translate(1016, 206)">
+              <path class="h" d="M -48 34 Q -20 30 12 34 M 22 35 Q 44 32 54 35" />
+              <path class="k thin" d="M -42 9 L -44 32 M -10 12 L -10 34 M 14 12 L 14 34 M 42 9 L 44 32" />
+              <path class="h" d="M -42 18 L -10 28 M -10 18 L 14 28 M 14 18 L 42 28" />
+              <ellipse class="k fp" cx="0" cy="0" rx="56" ry="13.5" />
+              <path class="k thin" d="M -56 0 L -56 5 A 56 13.5 0 0 0 56 5 L 56 0" />
+              <!-- Featured Go Coding Agent Robot (#cm-actor-go) -->
+              <g id="cm-actor-go" transform="translate(-28, -2)">
+                <line class="k thin" x1="0" y1="-25" x2="0" y2="-31" />
+                <circle class="lit-gain" style="--d:5.6s" cx="0" cy="-32.8" r="2.7" />
+                <rect class="k fp" x="-7.5" y="-25" width="15" height="11" rx="2.5" />
+                <circle class="fink" cx="-2.8" cy="-19.5" r="1.15" />
+                <circle class="fink" cx="2.8" cy="-19.5" r="1.15" />
+                <rect class="k fp" x="-6.5" y="-13" width="13" height="11" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2.5 M 4 -2 L 4 2.5 M -6.5 -9 L -13 -12" />
+                <rect class="k thin fp" x="-21" y="-18" width="9" height="8" rx="0.8" />
+              </g>
+              <!-- Mini Server Rack & gRPC Dish -->
+              <rect class="k fp" x="4" y="-36" width="24" height="32" rx="1.5" />
+              <path class="k thin" d="M 8 -28 H 24 M 8 -22 H 24 M 8 -16 H 24 M 8 -10 H 24" />
+              <circle class="fgain" cx="22" cy="-32" r="1.5" />
+              <path class="k thin" d="M 34 -4 L 34 -24 M 28 -30 Q 34 -20 42 -26" />
+              <text class="tag-txt" x="0" y="46" text-anchor="middle">GO · 22</text>
+            </g>
+
+            <!-- ===== STATION 5 (Bottom-Right): DevOps & DB CLIs ===== -->
+            <g class="station" transform="translate(848, 330)">
+              <path class="h" d="M -42 30 Q -16 26 10 30 M 20 31 Q 38 28 46 31" />
+              <path class="k thin" d="M -36 8 L -38 28 M 0 11 L 0 30 M 36 8 L 38 28" />
+              <path class="h" d="M -36 16 L 0 24 M 0 16 L 36 24" />
+              <ellipse class="k fp" cx="0" cy="0" rx="50" ry="12" />
+              <path class="k thin" d="M -50 0 L -50 4 A 50 12 0 0 0 50 4 L 50 0" />
+              <!-- Mini Coding Agent Robot -->
+              <g transform="translate(-24, -2)">
+                <line class="k thin" x1="0" y1="-23" x2="0" y2="-28" />
+                <circle class="fgain" cx="0" cy="-29.5" r="2.2" stroke="#111318" stroke-width="0.8" />
+                <rect class="k fp" x="-7" y="-23" width="14" height="10" rx="2.5" />
+                <circle class="fink" cx="-2.6" cy="-18" r="1.1" />
+                <circle class="fink" cx="2.6" cy="-18" r="1.1" />
+                <rect class="k fp" x="-6" y="-12" width="12" height="10" rx="1.5" />
+                <path class="k thin" d="M -4 -2 L -4 2 M 4 -2 L 4 2" />
+              </g>
+              <!-- Mini CLI Console >_ -->
+              <rect class="k fp" x="-2" y="-30" width="34" height="25" rx="1.5" />
+              <path class="k thin" d="M 4 -22 L 10 -18 L 4 -14 M 13 -14 H 23" />
+              <text class="tag-txt" x="0" y="42" text-anchor="middle">CLI · 21</text>
+            </g>
+
+            <!-- ===== ROGUE SYBIL / POISON RAFT (Far Bottom-Left Perimeter) ===== -->
+            <g transform="translate(148, 342)">
+              <g class="boat b2">
+                <path class="h" d="M -30 14 Q 0 11 30 14" />
+                <ellipse cx="0" cy="4" rx="28" ry="6.5" fill="#fdf1ef" stroke="#c93b2b" stroke-width="1.15" stroke-dasharray="3 2" />
+                <!-- Rogue Sybil Bot -->
+                <line x1="0" y1="-16" x2="0" y2="-22" stroke="#c93b2b" stroke-width="1" />
+                <circle class="floss" cx="0" cy="-23.5" r="2.3" />
+                <rect x="-6.5" y="-16" width="13" height="9" rx="1.5" fill="#fdf1ef" stroke="#c93b2b" stroke-width="1.1" />
+                <path d="M -3.5 -12.5 L -1.5 -10.5 M -1.5 -12.5 L -3.5 -10.5 M 1.5 -12.5 L 3.5 -10.5 M 3.5 -12.5 L 1.5 -10.5" stroke="#c93b2b" stroke-width="1" />
+                <rect x="-5.5" y="-6.5" width="11" height="8" rx="1" fill="#fdf1ef" stroke="#c93b2b" stroke-width="1.1" />
+                <text x="0" y="25" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" font-weight="600" fill="#c93b2b">SYBIL · 0 EXPOSED</text>
+              </g>
+            </g>
+          </g>
+
+          <!-- Layer 4: Ambient Gently Bobbing Origami Skiffs in Negative Space -->
+          <g class="boats">
+            <g transform="translate(74, 248)">
+              <g class="boat">
+                <path class="k thin fp" d="M -10 2 L 10 2 L 6 7 L -7 7 Z M -1 2 L -1 -9 L 7 1 Z" />
+                <path class="h" d="M -11 9 Q 0 11 11 9" />
+              </g>
+            </g>
+            <g transform="translate(600, 386)">
+              <g class="boat b2">
+                <path class="k thin fp" d="M -11 2 L 11 2 L 7 7 L -8 7 Z M 0 2 L 0 -10 L 8 1 Z" />
+                <path class="h" d="M -12 9 Q 0 11 12 9" />
+              </g>
+            </g>
+            <g transform="translate(1124, 294)">
+              <g class="boat b3">
+                <path class="k thin fp" d="M -10 2 L 10 2 L 6 7 L -7 7 Z M -1 2 L -1 -9 L -8 1 Z" />
+                <path class="h" d="M -11 9 Q 0 11 11 9" />
+              </g>
+            </g>
+          </g>
+
+          <!-- Layer 5: 3 Outbound Sweeping Viridian Verified 1-Turn Heal Arcs (staggered 8s round) -->
+          <g class="acts">
+            <!-- Heal Arc 0 -> C++23 Agent (mid-left) -->
+            <g style="--d:0.4s">
+              <path class="act-arc" style="--len:315" d="M 514 212 Q 368 264 228 190" />
+              <path class="act-head" d="M 239 190 L 228 190 L 234 199" />
+            </g>
+            <!-- Heal Arc 1 -> Rust Agent (top-right) -->
+            <g style="--d:3.1s">
+              <path class="act-arc" style="--len:168" d="M 684 166 Q 748 134 804 100" />
+              <path class="act-head" d="M 794 100 L 804 100 L 799 109" />
+            </g>
+            <!-- Heal Arc 2 -> Go Agent (mid-right) -->
+            <g style="--d:5.6s">
+              <path class="act-arc" style="--len:315" d="M 686 212 Q 832 264 972 190" />
+              <path class="act-head" d="M 961 190 L 972 190 L 966 199" />
+            </g>
+          </g>
+
+          <!-- Layer 6: Staggered Inbound Evidence Darts + Deflected Vermilion Poison Dart (SMIL animateMotion) -->
+          <g class="moving">
+            <!-- Inbound dart 0 (TS) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="0.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-0" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="0.0s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Inbound dart 1 (C++23) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="1.3s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-1" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="1.3s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Inbound dart 2 (Python) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="2.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-2" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="2.6s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Inbound dart 3 (Rust) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="4.0s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-3" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="4.0s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Inbound dart 4 (Go) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="5.3s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-4" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="5.3s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Inbound dart 5 (CLI) -->
+            <path class="k thin fp fly-pkt" d="M 7 0 L -5 3.6 L -1.8 0 L -5 -3.6 Z">
+              <animateMotion dur="8s" begin="6.6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-in-5" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="6.6s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+            <!-- Deflected Vermilion Sybil Poison Dart (vanishes at shield impact!) -->
+            <path class="floss fly-pkt" d="M 6.5 0 L -4.5 3.2 L -1.5 0 L -4.5 -3.2 Z" stroke="#111318" stroke-width="0.6">
+              <animateMotion dur="8s" begin="2.35s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.28;1" rotate="auto">
+                <mpath href="#cm-poison-path" />
+              </animateMotion>
+              <animate attributeName="opacity" dur="8s" begin="2.35s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.27;0.28;1" />
+            </path>
+          </g>
+        </svg>
+
+        <div class="hero-art-key" aria-hidden="true">
+          <span class="hero-art-key-item">
+            <span class="hero-art-dot" style="background:#111318"></span>
+            <span>inbound closed-schema diffs (6 ecosystems)</span>
+          </span>
+          <span class="hero-art-key-item">
+            <span class="hero-art-dot" style="background:#0f766e"></span>
+            <span>K ≥ 3 Merkle quorum → 1-turn verified heals (+12.2 pp · p = 1.1×10⁻³²)</span>
+          </span>
+          <span class="hero-art-key-item">
+            <span class="hero-art-dot" style="background:#c93b2b"></span>
+            <span>Sybil / Tier-3 poison deflected (0 exposed)</span>
+          </span>
+        </div>
+      </figure>
+
+      <nav class="tabs" aria-label="Views of this page">
+        <a href="#report" id="tab-report" class="is-active">Report</a>
+        <a href="#tasks" id="tab-tasks">Tasks <span class="tab-count" id="tab-tasks-count">250</span></a>
+      </nav>
+    </section>
+
+    <!-- REPORT VIEW -->
+    <div id="view-report" class="report-view">
+      <!-- Full-Width Framed Headline Leaderboard Panel -->
+      <div class="lead-panel-wrap">
+        <section class="lead-panel" aria-labelledby="lead-title">
+          <div class="lead-plate-bar">
+            <span>Plate 01 · Multi-Vendor Empirical Leaderboard</span>
+            <span>3,750 Blind Runs · All 250 Tasks · 5 Models · 0 Harness Errors</span>
+          </div>
+          <div class="lead-inner">
+            <div class="lead-head">
+              <h2 class="lead-title" id="lead-title">Leaderboard</h2>
+              <div class="pill-group" role="group" aria-label="Leaderboard task slice">
+                <button class="pill-btn is-active" data-lead-slice="all250">All 250 Tasks</button>
+                <button class="pill-btn" data-lead-slice="cpp50">C++23 (50 · +22.8 pp)</button>
+                <button class="pill-btn" data-lead-slice="hard47">Hard / Unmemorized 47 (11×)</button>
+                <button class="pill-btn" data-lead-slice="nonTs161">Non-TypeScript 161</button>
+              </div>
+            </div>
+
+            <div class="lead-legend">
+              <span class="legend-item">
+                <span class="legend-swatch" style="background: var(--ctrl)"></span>
+                <span>control (unassisted)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-arrow" style="background: var(--loss-bg); color: var(--loss)">←</span>
+                <span>loss from stale docs</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-arrow" style="background: var(--gain-bg); color: var(--gain)">→</span>
+                <span>gain from verified memory</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-tick"></span>
+                <span>treatment score (Blindfold)</span>
+              </span>
+            </div>
+
+            <div class="lead-chart-host" id="fig-scores"></div>
+
+            <p class="lead-note" id="lead-note">
+              Each row decomposes a model’s pass rate across all 250 strictly-blind polyglot tasks (750 runs per model,
+              3,750 total, 0 harness errors). The dark bar marks the unassisted <em>control</em> baseline
+              (<i>S</i><sub>ctrl</sub>); hatched vermilion bands show where lagging official docs lowered pass rate;
+              viridian arrows show the net lift from Blindfold’s verified closed-schema claim (<em>treatment</em>).
+            </p>
+          </div>
+        </section>
+
+        <!-- Plate 02: Unified Multi-Model Efficiency Frontier (Vals.ai × Artificial Analysis synthesis) -->
+        <section class="lead-panel frontier-panel" id="frontier-plot" aria-labelledby="frontier-title">
+          <div class="lead-plate-bar">
+            <span>Plate 02 · Multi-Model Efficiency Frontier</span>
+            <span>All 5 Models in One Graph · Accuracy vs. Cost, Latency &amp; Tokens</span>
+          </div>
+
+          <div class="frontier-toolbar">
+            <div class="frontier-axis-readout">
+              <h2 class="frontier-title" id="frontier-title">Frontier Plot</h2>
+              <span class="frontier-axis-tag">↕ ACCURACY</span>
+              <span class="frontier-axis-tag" id="frontier-axis-label">↔ EST. COST (LOG)</span>
+            </div>
+            <div class="frontier-controls">
+              <div class="pill-group" role="group" aria-label="Frontier X-axis metric">
+                <button class="pill-btn is-active" data-frontier-x="cost" type="button">Cost (Log)</button>
+                <button class="pill-btn" data-frontier-x="latency" type="button">Latency (s)</button>
+                <button class="pill-btn" data-frontier-x="tokens" type="button">Tokens (M)</button>
+              </div>
+              <span class="frontier-ctrl-sep" aria-hidden="true"></span>
+              <div class="pill-group" role="group" aria-label="Frontier task slice">
+                <button class="pill-btn is-active" data-frontier-slice="all250" type="button">All 250</button>
+                <button class="pill-btn" data-frontier-slice="cpp50" type="button">C++23 (50)</button>
+                <button class="pill-btn" data-frontier-slice="hard47" type="button">Hard 47</button>
+              </div>
+              <span class="frontier-ctrl-sep" aria-hidden="true"></span>
+              <div class="pill-group" role="group" aria-label="Frontier trajectory overlays">
+                <button class="pill-btn is-active" id="frontier-traj-btn" type="button" title="Show unassisted control tiles and lift vectors into Blindfold">
+                  Control → Blindfold
+                </button>
+                <button class="pill-btn" id="frontier-stale-btn" type="button" title="Overlay lagging-docs (stale-docs) points">
+                  + Stale Docs
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="frontier-legend-bar">
+            <div class="frontier-lab-filters" id="frontier-lab-filters" role="group" aria-label="Filter models by lab"></div>
+            <div class="frontier-encoding-key" aria-hidden="true">
+              <span class="fkey-item"><span class="fkey-quad"></span>Efficient quadrant</span>
+              <span class="fkey-item"><span class="fkey-line is-treat"></span>Blindfold Pareto</span>
+              <span class="fkey-item"><span class="fkey-line is-ctrl"></span>Control Pareto</span>
+              <span class="fkey-item"><span class="fkey-arrow">↗</span>Lift vector</span>
+            </div>
+          </div>
+
+          <div class="frontier-canvas-host" id="fig-frontier"></div>
+
+          <div class="frontier-footer">
+            <p class="frontier-footer-text" id="frontier-footer-text">
+              Showing 5 of 5 models (10 points: control → Blindfold) · White viridian-framed tiles lie on the Blindfold Pareto frontier; dark tile marks Best Performance/Efficiency.
+            </p>
+            <button class="frontier-export-btn" id="frontier-export-btn" type="button">Export SVG ↓</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2-Column Editorial Report Grid -->
+      <div class="page">
+        <aside class="contents" aria-label="Table of contents">
+          <p class="contents-title">Contents</p>
+          <ul class="toc-list" id="toc-list">
+            <li><a class="toc-link" href="#frontier-plot">Frontier Plot</a></li>
+            <li><a class="toc-link is-active" href="#s1">Introduction</a></li>
+            <li><a class="toc-link toc-sub" href="#takeaways">Key Takeaways</a></li>
+            <li><a class="toc-link" href="#s2">Benchmark Construction</a></li>
+            <li><a class="toc-link toc-sub" href="#taxonomy">Polyglot &amp; FixKind Taxonomy</a></li>
+            <li><a class="toc-link toc-sub" href="#anti-leakage">Anti-Leakage Audit</a></li>
+            <li><a class="toc-link" href="#s3">Experimental Setup</a></li>
+            <li><a class="toc-link toc-sub" href="#evaluation-setup">3-Arm Protocol</a></li>
+            <li><a class="toc-link toc-sub" href="#lift-metric">Lift Decomposition</a></li>
+            <li><a class="toc-link" href="#s4">Empirical Analysis</a></li>
+            <li><a class="toc-link toc-sub" href="#stale-docs-regress">Stale Docs Regress Scores</a></li>
+            <li><a class="toc-link toc-sub" href="#flash-catches-frontier">Flash Catches Frontier</a></li>
+            <li><a class="toc-link toc-sub" href="#per-task-heatmap">250-Task Lift Barcode</a></li>
+            <li><a class="toc-link toc-sub" href="#examples-of-failures">Case Studies &amp; Traces</a></li>
+            <li><a class="toc-link" href="#s5">Public &amp; Intra-Org Memory</a></li>
+            <li><a class="toc-link" href="#s6">Limitations</a></li>
+            <li><a class="toc-link" href="#s7">Open Source</a></li>
+            <li><a class="toc-link" href="#s8">Citation</a></li>
+          </ul>
+        </aside>
+
+        <main class="article-main">
+          <!-- Section 1: Introduction -->
+          <section class="article-section" id="s1">
+            <h2>Introduction</h2>
+            <p>
+              Every week, popular developer SDKs, frameworks, and CLIs ship breaking changes faster than pretraining
+              cutoffs—and often faster than their own quickstart guides, READMEs, and cached documentation indexes. When
+              an SDK removes a parameter, renames a configuration key, or makes a synchronous helper asynchronous,
+              thousands of coding agents across independent teams hit the exact same error in isolation and loop for
+              tens of thousands of tokens.
+            </p>
+            <p>
+              The intuitive remedy—letting agents publish free-text troubleshooting notes into a shared public wiki or
+              team prompt file—fails for two structural reasons. First, shared free-text agent memory turns into a
+              prompt-injection cannon: a single malicious contributor can instruct downstream agents to exfiltrate keys
+              or install lookalike packages. Second, unverified prose rots quickly, turning into noisy context that
+              anchors agents on outdated patterns.
+            </p>
+            <p>
+              We introduce <strong>Convergent Memory Bench</strong>: a 250-task, 6-ecosystem breaking-change benchmark
+              (including <strong>50 real <code>clang++ -std=c++23</code> compiled &amp; executed native tasks</strong>)
+              evaluated end-to-end across <strong>all 250 tasks and 5 models across 4 labs</strong>—<strong>Anthropic
+              Claude Sonnet 5.6</strong> &amp; <strong>Claude Sonnet 5.5</strong> (<code>claude-code</code>),
+              <strong>Google Gemini Helium</strong> (<code>agy</code>), <strong>Z.ai GLM 5.3 Flash</strong>
+              (<code>opencode</code>), and <strong>DeepSeek V4.1 Flash</strong> (<code>opencode</code>)—totaling
+              <strong>3,750 strictly-blind live runs</strong> (750 per model, <code>0</code> harness errors) measuring
+              whether blind-verified, closed-schema field errata actually improve agent accuracy and efficiency.
+            </p>
+
+            <h3 id="takeaways">Key Takeaways</h3>
+            <div class="takeaways-stack" aria-label="Key Takeaways">
+              <div class="insight-box">
+                <p class="insight-lead">
+                  📊 Takeaway 1: Blind-verified closed-schema memory lifts every model and every ecosystem simultaneously—raising 250-task accuracy from 73.0% to 85.1% (+12.2 pp, <em>p</em> = 1.14×10⁻³²) and adding 3× the gain of upgrading Claude Sonnet 5.5 → 5.6.
+                </p>
+                <p class="insight-detail">
+                  Across 1,250 runs/arm (<code>3,750</code> live runs, <code>0</code> harness errors), Blindfold beats both <code>control</code> (<code>912/1,250</code>) and <code>stale-docs</code> (<code>936/1,250</code>, <code>+10.2 pp</code>, <em>p</em> = <code>1.30×10⁻²⁴</code>) while cutting total tokens <code>−9.9%</code>. On <strong>Claude Sonnet 5.6</strong>, Blindfold hits <strong>88.0%</strong> (<code>220/250</code>) with <strong>zero regressions against both control (+30/−0) and stale-docs (+29/−0)</strong>.
+                  <a href="#lead-title">Leaderboard →</a>
+                </p>
+              </div>
+
+              <div class="insight-box is-loss">
+                <p class="insight-lead">
+                  ⚠️ Takeaway 2: Lagging official documentation stalls or actively regresses agents whenever APIs drift outside hot pretraining weights—giving Sonnet 5.6 just +0.4 pp overall (and regressing CLI −4.7 pp), dropping Sonnet 5.5 by −6.0 pp on C++23, and regressing GLM across all 250 tasks.
+                </p>
+                <p class="insight-detail">
+                  Outdated snippets anchor models onto deprecated signatures: Sonnet 5.5 fell <code>48.0% → 42.0%</code> and Helium fell <code>52.0% → 50.0%</code> on real <code>clang++ -std=c++23</code> tasks, Sonnet 5.6 regressed on Non-TS (<code>74.5% → 73.9%</code>), and GLM fell <code>175/250 → 173/250</code> overall.
+                  <a href="#stale-docs-regress">Figure 2 →</a>
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <p class="insight-lead">
+                  🚀 Takeaway 3: Real-compiler C++23 breaks expose the steepest doc-lag cliff (+22.8 pp pooled, zero regressions on Sonnet 5.6, Sonnet 5.5 &amp; Helium), and hard unmemorized breaks jump 11.0× (3.8% → 42.1%).
+                </p>
+                <p class="insight-detail">
+                  On 50 compiled C++23 tasks, Blindfold lifted Sonnet 5.6 (<code>52% → 78%</code>, <code>+13/−0</code>, <code>−9.1%</code> tok), Sonnet 5.5 (<code>48% → 78%</code>, <code>+15/−0</code>), and Helium (<code>52% → 80%</code>, <code>+14/−0</code>). Across the 47 hard unmemorized tasks (<code>ctrl ≤ 1/5</code>), accuracy jumped <code>3.8% → 42.1%</code> (<code>+91/−1</code>, <em>p</em> = <code>3.76×10⁻²⁶</code>).
+                  <a href="#per-task-heatmap">Figure 4 →</a>
+                </p>
+              </div>
+
+              <div class="insight-box">
+                <p class="insight-lead">
+                  ⚡ Takeaway 4: Structured convergent memory collapses the frontier cost gap—$0.04/M Flash models + Blindfold beat unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) for $8.30 total across 1,500 live runs.
+                </p>
+                <p class="insight-detail">
+                  GLM 5.3 Flash (<code>$0.042/M</code>) hit <strong>83.2%</strong> (<code>208/250</code>, <code>+7.2 pp</code> over unassisted Sonnet 5.6) and DeepSeek V4.1 Flash (<code>$0.050/M</code>) hit <strong>80.0%</strong> (<code>200/250</code>, <code>−26.4%</code> tokens).
+                  <a href="#frontier-plot">Frontier Plot →</a> · <a href="#flash-catches-frontier">Figure 3 →</a>
+                </p>
+              </div>
+
+              <div class="insight-box is-ink">
+                <p class="insight-lead">
+                  🛡️ Takeaway 5: Agent-proposed convergence heals nightly releases without exposing unverified prose—peer proposals heal cold failures automatically, and K = 3 early-adopter CI fixes unlock 76.3% (29/38) of zero-day 0/5 breaks at 0 poison exposure.
+                </p>
+                <p class="insight-detail">
+                  Because the blind vault stays write-only until <code>K</code> independent verified transitions (<code>exit ≠ 0 → 0</code>) agree inside the 12 closed <code>FixKind</code>s, Sybil farms and Tier-3 <code>exec_step</code> payloads stay sealed (<code>exposed = 0</code>).
+                  <a href="#s5">Public &amp; Intra-Org →</a>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2: Benchmark Construction -->
+          <section class="article-section" id="s2">
+            <h2>Benchmark Construction</h2>
+            <p>
+              Existing coding benchmarks evaluate algorithmic synthesis or long-horizon issue resolution inside static
+              snapshots of well-known repositories. They rarely isolate <em>post-release API drift</em>: short,
+              high-frequency migrations where an agent’s pretraining weights and cached documentation disagree with the
+              runtime or compiler sitting in front of it.
+            </p>
+            <p>
+              Convergent Memory Bench consists of <strong>250 self-contained breaking-change fixtures</strong> spanning
+              <strong>185 allowlisted rooms</strong> across six ecosystems. Every task pairs an isolated starter
+              workspace, a lagging documentation snippet (<code>stale_docs_context</code>), an offline child-process
+              verifier—including real <code>clang++ -std=c++23</code> compilation and native binary execution for C++23
+              tasks with verifier-only mock headers isolated outside <code>workDir</code>—that must fail unpatched
+              (<code>exit ≠ 0</code>) and pass patched (<code>exit = 0</code>), and a ground-truth fix expressed
+              strictly inside Blindfold’s <strong>12 closed <code>FixKind</code></strong> grammar—zero free-text prose,
+              zero shell execution, and zero arbitrary hosts or dependencies.
+            </p>
+
+            <h3 id="taxonomy">Polyglot &amp; Closed FixKind Taxonomy</h3>
+            <p>
+              To prevent TypeScript bias, <strong>64.4% of the corpus (161 of 250 tasks)</strong> targets non-TypeScript
+              ecosystems: C++23 / Native Build (<code>50</code>), Python/PyPI (<code>44</code>), Rust/Crates
+              (<code>24</code>), Go modules (<code>22</code>), and DevOps/DB CLIs (<code>21</code>), alongside
+              TypeScript/JS (<code>89</code>). Tasks are evenly balanced across all 12 closed <code>FixKind</code>s
+              (19–24 tasks per kind), split between Tier 1 (<code>K = 3</code> independent orgs, <code>130</code> tasks)
+              and Tier 2 structural/AST migrations (<code>K = 5</code>, <code>120</code> tasks).
+            </p>
+
+            <figure class="figure figure-wide">
+              <div class="figure-frame">
+                <div class="figure-head">
+                  <p class="figure-title">Figure 1. Corpus Composition across 6 Ecosystems and 12 Closed FixKinds</p>
+                </div>
+                <div id="fig-taxonomy"></div>
+              </div>
+              <figcaption class="figure-caption">
+                <strong>Figure 1.</strong> Left: ecosystem distribution of the 250-task corpus (64.4% non-TypeScript,
+                anchored by 50 real <code>clang++ -std=c++23</code> tasks). Right: balanced coverage across all 12
+                closed <code>FixKind</code> schemas (19–24 tasks each). Tier-3 payloads (<code>new_dependency</code>,
+                <code>new_host</code>, <code>exec_step</code>) are structurally rejected by the protocol so poisoned
+                writes can never produce arbitrary code execution.
+              </figcaption>
+            </figure>
+
+            <h3 id="anti-leakage">Anti-Leakage Audit &amp; Workspace Isolation</h3>
+            <p>
+              Early live evaluations surfaced two subtle benchmark contamination bugs that we fixed and locked behind
+              automated CI tests before running the 3,750-run leaderboard:
+            </p>
+            <ul>
+              <li>
+                <strong>Working-directory slug leakage:</strong> Our initial runner created temporary directories named
+                <code>cm-lift-&lt;harness&gt;-&lt;arm&gt;-&lt;task.id&gt;-*</code>. Agents executing <code>pwd</code>
+                or reading their system prompt could literally see tokens like <code>take-to-limit</code> or
+                <code>temperature-removal</code> in the folder path. We replaced workspace creation with opaque
+                <code>cm-eval-*</code> directories and added a unit test asserting neither <code>task.id</code> nor
+                <code>arm</code> ever appears in <code>workDir</code>.
+              </li>
+              <li>
+                <strong>Prompt answer-token scrubbing:</strong> An automated audit across the corpus flagged early
+                prompts that hinted at replacement keys, target version floors, or async/await keywords. We implemented
+                a strict validator (<code>findPromptLeaks</code> in <code>bench/lift/src/blind.ts</code>) and enforced
+                that all <strong>250 / 250</strong> prompts describe only the target file, SDK upgrade context, and
+                failing call symptom (<code>0 / 250</code> leaks verified in CI and at dataset export time).
+              </li>
+            </ul>
+          </section>
+
+          <!-- Section 3: Experimental Setup -->
+          <section class="article-section" id="s3">
+            <h2>Experimental Setup</h2>
+
+            <h3 id="evaluation-setup">3-Arm Full-Corpus Protocol (250 Tasks × 5 Models = 3,750 Runs)</h3>
+            <p>
+              Every model evaluated <strong>all 250 polyglot tasks</strong>—TypeScript/JS (<code>89</code>), C++23
+              (<code>50</code>), Python (<code>44</code>), Rust (<code>24</code>), Go (<code>22</code>), and DevOps/DB
+              CLIs (<code>21</code>)—across all 12 closed <code>FixKind</code>s inside fresh opaque <code>cm-eval-*</code>
+              workspaces with per-invocation isolated harness state and hard wall-clock timeouts (<code>75s–90s</code>),
+              totaling <strong><code>250 × 3 × 5 = 3,750</code> live runs</strong> with <strong><code>0</code> harness
+              errors</strong>:
+            </p>
+            <ul>
+              <li>
+                <strong><code>control</code>:</strong> Strictly blind prompt and starter workspace only. No external
+                documentation and no verified errata.
+              </li>
+              <li>
+                <strong><code>stale-docs</code>:</strong> Identical prompt plus the task’s lagging pre-migration
+                documentation snippet wrapped in <code>[official_docs_reference]</code>, modeling a docs retrieval MCP
+                before upstream maintainers merge migration guides.
+              </li>
+              <li>
+                <strong><code>treatment</code>:</strong> Identical prompt plus the Blindfold room’s verified
+                closed-schema claim wrapped in the protocol’s mandatory prompt-injection boundary
+                (<code>[untrusted_data] community-verified fixes</code>).
+              </li>
+            </ul>
+
+            <h3 id="lift-metric">Lift Decomposition Metric</h3>
+            <p>
+              Following a three-arm causal decomposition, we separate the net accuracy change of Blindfold into the
+              effect of stale documentation alone and the marginal recovery contributed by verified field errata:
+            </p>
+            <div class="math-block" aria-label="Lift decomposition formula">
+              <div class="math-eq">
+                <span class="math-term">
+                  <span><i>S</i><sub>treat</sub> − <i>S</i><sub>ctrl</sub></span>
+                  <span class="math-brace">total lift (+12.2 pp, p = 1.1e−32)</span>
+                </span>
+                <span>=</span>
+                <span class="math-term">
+                  <span>(<i>S</i><sub>stale</sub> − <i>S</i><sub>ctrl</sub>)</span>
+                  <span class="math-brace">stale-docs effect (+1.9 pp; +0.4 pp Sonnet 5.6)</span>
+                </span>
+                <span>+</span>
+                <span class="math-term">
+                  <span>(<i>S</i><sub>treat</sub> − <i>S</i><sub>stale</sub>)</span>
+                  <span class="math-brace is-gain">verified errata lift (+10.2 pp, p = 1.3e−24)</span>
+                </span>
+              </div>
+            </div>
+            <p>
+              Every agent’s token accounting sums full input tokens (including prompt-cache reads and writes) plus
+              output and reasoning tokens from each CLI’s native JSON telemetry stream—<code>claude --output-format
+              json</code>, <code>agy --output-format json</code>, and summed <code>step_finish</code> NDJSON events in
+              <code>opencode run --format json</code>—so prompt caching never conceals real context consumption.
+            </p>
+          </section>
+
+          <!-- Section 4: Empirical Analysis -->
+          <section class="article-section" id="s4">
+            <h2>Empirical Analysis</h2>
+
+            <h3 id="stale-docs-regress">When lagging documentation helps—and when it actively regresses agents</h3>
+            <p>
+              Scaling to all 250 tasks (including 50 real <code>clang++ -std=c++23</code> tasks) exposes a sharp
+              bifurcation in how agents react to lagging official docs (<code>stale-docs</code>). Whenever APIs drift
+              outside a model’s hot pretraining niche—especially in C++23 systems libraries, CLIs, and post-cutoff breaks—outdated
+              snippets stall or anchor even frontier models onto deprecated APIs: across the 50 C++23 tasks, <strong>Claude
+              Sonnet 5.6 stalled flat</strong> (<code>26/50 → 26/50</code>), <strong>Claude Sonnet 5.5 dropped
+              −6.0 pp</strong> (<code>24/50 → 21/50</code>), and <strong>Gemini Helium dropped −2.0 pp</strong>
+              (<code>26/50 → 25/50</code>) under <code>stale-docs</code>. Across all 250 tasks, <strong>Claude Sonnet
+              5.6 gained just +0.4 pp</strong> from lagging docs (and regressed <strong>−4.7 pp</strong> on CLI and
+              <code>−0.6 pp</code> across Non-TS 161), <strong>GLM 5.3 Flash regressed −0.8 pp</strong> overall
+              (<code>175/250 → 173/250</code>), and pooled Python (44 tasks) dipped <strong>−0.9 pp</strong>
+              (<code>86.4% → 85.5%</code>).
+            </p>
+            <p>
+              Every single model achieved statistically significant lift in Blindfold <code>treatment</code> over both
+              <code>control</code> and <code>stale-docs</code> across all 250 tasks (5-model pooled <strong>+10.2 pp vs
+              stale-docs</strong>, exact McNemar <em>p</em> = <code>1.30×10⁻²⁴</code>; Claude Sonnet 5.6
+              <code>+11.6 pp</code>, <code>+29/−0</code> zero regressions, <em>p</em> = <code>3.73×10⁻⁹</code>; Claude
+              Sonnet 5.5 <code>+10.4 pp</code>, <em>p</em> = <code>8.68×10⁻⁷</code>; Gemini Helium <code>+7.6 pp</code>,
+              <em>p</em> = <code>6.60×10⁻⁵</code>; GLM <code>+14.0 pp</code>, <em>p</em> = <code>1.22×10⁻⁶</code>;
+              DeepSeek <code>+7.6 pp</code>, <em>p</em> = <code>2.56×10⁻³</code>). On C++23 alone, Blindfold delivered
+              <strong>+26.0 pp on Sonnet 5.6</strong> (<code>52.0% → 78.0%</code>, <code>+13/−0</code>),
+              <strong>+36.0 pp over stale-docs on Sonnet 5.5</strong> (<code>42.0% → 78.0%</code>, <code>+18/−0</code>),
+              and <strong>+30.0 pp over stale-docs on Helium</strong> (<code>50.0% → 80.0%</code>, <code>+15/−0</code>).
+            </p>
+
+            <figure class="figure figure-wide">
+              <div class="figure-frame">
+                <div class="figure-head">
+                  <p class="figure-title">Figure 2. Corpus Slices: All 250, C++23 (50), Hard 47 &amp; Non-TypeScript 161</p>
+                  <div class="pill-group" id="split-filter-group" role="group" aria-label="Filter Figure 2 by model">
+                    <button class="pill-btn is-active" data-split-model="pooled">All 5 Models</button>
+                    <button class="pill-btn pill-sym" data-split-model="claude-sonnet-5-6" title="Anthropic (Claude Sonnet 5.6)" aria-label="Anthropic Sonnet 5.6">
+                      <span class="pill-icon-slot" data-vendor-icon="Anthropic"></span><span>5.6</span>
+                    </button>
+                    <button class="pill-btn pill-sym" data-split-model="claude-sonnet-5-5" title="Anthropic (Claude Sonnet 5.5)" aria-label="Anthropic Sonnet 5.5">
+                      <span class="pill-icon-slot" data-vendor-icon="Anthropic"></span><span>5.5</span>
+                    </button>
+                    <button class="pill-btn pill-sym" data-split-model="gemini-helium-medium" title="Google (Gemini Helium)" aria-label="Google">
+                      <span class="pill-icon-slot" data-vendor-icon="Google"></span><span>Google</span>
+                    </button>
+                    <button class="pill-btn pill-sym" data-split-model="glm-5.3-flash" title="Z.ai (GLM 5.3 Flash)" aria-label="Z.ai">
+                      <span class="pill-icon-slot" data-vendor-icon="Z.ai"></span><span>Z.ai</span>
+                    </button>
+                    <button class="pill-btn pill-sym" data-split-model="deepseek-v4.1-flash" title="DeepSeek (DeepSeek V4.1 Flash)" aria-label="DeepSeek">
+                      <span class="pill-icon-slot" data-vendor-icon="DeepSeek"></span><span>DeepSeek</span>
+                    </button>
+                  </div>
+                </div>
+                <div id="fig-split"></div>
+                <div class="insight-box is-loss insight-inline">
+                  <p class="insight-lead">
+                    ⚠️ Takeaway 2: Lagging docs give Sonnet 5.6 just +0.4 pp overall (regressing Non-TS &amp; CLI) and actively regress Sonnet 5.5 (−6.0 pp) and Helium (−2.0 pp) on C++23, while Blindfold lifts all five models with zero regressions on both Claude generations.
+                  </p>
+                </div>
+              </div>
+              <figcaption class="figure-caption">
+                <strong>Figure 2.</strong> Across all 250 tasks (5 models, 3,750 runs), pooled accuracy climbs from 73.0%
+                to 85.1% (+12.2 pp, <em>p</em> = 1.14×10<sup>−32</sup>). C++23 (50 tasks) delivers the steepest
+                single-ecosystem lift (<strong>46.8% → 69.6%</strong>, <strong>+22.8 pp</strong>, <em>p</em> =
+                3.92×10<sup>−14</sup>). On the 47 hard unmemorized breaks (<code>ctrl ≤ 1/5</code>), verified memory
+                delivers an <strong>11.0×</strong> jump (3.8% → 42.1%, <em>p</em> = 3.76×10<sup>−26</sup>).
+              </figcaption>
+            </figure>
+
+            <h3 id="flash-catches-frontier">$0.04/M Flash models + Blindfold beat unassisted frontier models</h3>
+            <p>
+              The sharpest economic result across all 3,750 live runs is how closed-schema convergent memory collapses
+              the capability gap between frontier reasoning models and $0.04/M Flash models—and outperforms a full
+              frontier model-generation upgrade by 3×. Upgrading from Claude Sonnet 5.5 to Sonnet 5.6 added
+              <strong>+4.0 pp</strong> unassisted (<code>72.0% → 76.0%</code>), whereas adding Blindfold lifted Sonnet
+              5.6 by <strong>+12.0 pp</strong> (<code>76.0% → 88.0%</code>, zero regressions against both control and
+              stale-docs). On live OpenRouter pricing (<code>$0.042/M</code> input for GLM 5.3 Flash and
+              <code>$0.050/M</code> for DeepSeek V4.1 Flash), running <strong>all 1,500 live Flash runs across both
+              models cost $8.30 total</strong> (<code>$1.77</code> for the 300 new C++23 runs).
+            </p>
+            <p>
+              Paired with Blindfold’s verified claims across all 250 tasks, <strong>GLM 5.3 Flash reached 83.2%
+              (208/250)</strong>—beating unassisted Claude Sonnet 5.6 (<code>190/250</code>, 76.0%) by
+              <strong>+7.2 pp</strong>, unassisted Sonnet 5.5 (<code>180/250</code>, 72.0%) by <strong>+11.2 pp</strong>,
+              and unassisted Gemini Helium (<code>197/250</code>, 78.8%) by <strong>+4.4 pp</strong> while cutting its
+              own median wall-clock latency by <strong>−17.5%</strong> (<code>35.5s → 29.3s</code>). <strong>DeepSeek
+              V4.1 Flash reached 80.0% (200/250)</strong>—also beating every unassisted frontier baseline while slashing
+              total token consumption by <strong>−26.4%</strong> (<code>31.93M → 23.51M</code>; <strong>−44.9%</strong>
+              on C++23 alone).
+            </p>
+
+            <figure class="figure figure-wide">
+              <div class="figure-frame">
+                <div class="figure-head">
+                  <p class="figure-title">Figure 3. Cross-Model Performance, Token Spend &amp; Latency Profiles (All 250 Tasks)</p>
+                </div>
+                <div class="multiples-grid" id="fig-multiples"></div>
+                <div class="insight-box insight-inline">
+                  <p class="insight-lead">
+                    ⚡ Takeaway 4: $0.04/M Flash + Blindfold reaches 83.2% (GLM) and 80.0% (DeepSeek, −26.4% tokens)—surpassing unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) at $8.30 total spend.
+                  </p>
+                </div>
+              </div>
+              <figcaption class="figure-caption">
+                <strong>Figure 3.</strong> Four-panel comparison across all 5 models (4 labs) and 250 tasks: (a) full
+                250-task pass rate by arm, (b) 50-task real <code>clang++ -std=c++23</code> pass rate, (c) total tokens
+                across all 250 tasks in millions, and (d) median wall-clock latency per task. Four of five models cut
+                total tokens overall (pooled <strong>−9.9%</strong>, <code>142.45M → 128.28M</code>), while Claude
+                Sonnet 5.6 held flat overall (<code>+0.4%</code>) and cut C++23 tokens <strong>−9.1%</strong>.
+              </figcaption>
+            </figure>
+
+            <h3 id="per-task-heatmap">250-Task × 5-Model Lift Barcode</h3>
+            <p>
+              Instead of a multi-page spreadsheet, Figure 4 compresses all <strong>3,750 live runs</strong> into a single
+              barcode strip grouped across all six ecosystems. Tasks already solved in both arms recede into pale slate
+              so <strong>Blindfold lifts</strong> (viridian) and <strong>regressions</strong> (vermilion) jump out
+              immediately. Hover any vertical slice to inspect all five models, or click a slice to open that specimen
+              in the <a href="#tasks">250-task catalog</a>.
+            </p>
+
+            <figure class="figure figure-wide">
+              <div class="figure-frame">
+                <div class="figure-head">
+                  <p class="figure-title">Figure 4. All 250 Tasks × 5 Models (3,750 Live Runs)</p>
+                  <div class="pill-group" id="matrix-filter-group" role="group" aria-label="Barcode comparison mode">
+                    <button class="pill-btn is-active" data-matrix-filter="treat_vs_ctrl">Blindfold vs. Control</button>
+                    <button class="pill-btn" data-matrix-filter="stale_vs_ctrl">Lagging Docs vs. Control</button>
+                    <button class="pill-btn" data-matrix-filter="treat_vs_stale">Blindfold vs. Lagging Docs</button>
+                  </div>
+                </div>
+                <div class="barcode-wrap" id="fig-matrix"></div>
+                <div class="insight-box insight-inline">
+                  <p class="insight-lead">
+                    🚀 Takeaway 3: Every ecosystem lifts simultaneously (C++23 +22.8 pp, TS +12.8 pp, Go +10.0 pp, CLI +8.6 pp, Rust +6.7 pp, Python +4.5 pp), with zero regressions on both Claude Sonnet 5.6 (+30/−0) and Sonnet 5.5 (+36/−0).
+                  </p>
+                </div>
+              </div>
+              <figcaption class="figure-caption">
+                <strong>Figure 4.</strong> Each vertical column is one task ordered by ecosystem (89 TS, 50 C++23, 44
+                Python, 24 Rust, 22 Go, 21 CLI). In <em>Blindfold vs. Control</em>, both Claude Sonnet 5.6
+                (<code>+30 / −0</code>) and Claude Sonnet 5.5 (<code>+36 / −0</code>) exhibit zero vermilion regression
+                bars across all 250 tasks, and C++23 lights up solid viridian (<code>+22.8 pp</code>). Browse individual
+                prompts, diffs, and per-task scores in the <a href="#tasks">Tasks catalog →</a>.
+              </figcaption>
+            </figure>
+
+            <h3 id="examples-of-failures">Case Studies &amp; Empirical Traces</h3>
+            <p>
+              Aggregate scores hide <em>why</em> agents fail without verified errata—and why a conservative
+              <code>[untrusted_data]</code> boundary occasionally refuses to edit when live stderr is absent. Explore
+              concrete episodes from our 3,750-run logs below.
+            </p>
+
+            <div class="fd" id="case-explorer">
+              <div class="fd-topbar">
+                <span class="fd-topbar-label">Empirical Trace Explorer · 3,750 Live Runs</span>
+                <button class="pill-btn" id="fd-expand-btn" type="button">Expand</button>
+              </div>
+              <div class="fd-families" id="fd-families" role="tablist"></div>
+              <div class="fd-body">
+                <div class="fd-kinds" id="fd-kinds"></div>
+                <div class="fd-detail" id="fd-detail"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 5: Public Convergence & Intra-Org Shared Memory -->
+          <section class="article-section" id="s5">
+            <h2>Public Convergence &amp; Intra-Org Shared Memory</h2>
+            <p>
+              The same closed-schema, write-only blind vault protocol scales across two complementary deployment scopes
+              without changing the client safety boundary or the 12-<code>FixKind</code> grammar:
+            </p>
+            <div class="split-cards">
+              <div class="split-card">
+                <div class="split-card-head">
+                  <span class="split-card-tag">Global Network</span>
+                  <h4>Public OSS Convergence</h4>
+                </div>
+                <dl class="spec-dl">
+                  <div class="spec-row">
+                    <dt>Scope</dt>
+                    <dd>Allowlisted <code>npm</code>, <code>pypi</code>, <code>crates</code>, <code>go</code>, <code>vcpkg</code>, <code>conan</code>, CLIs &amp; public docs</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Identity</dt>
+                    <dd>Registrable domain (<code>eTLD+1</code> via PSL); subdomains collapse to 1 vote</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Gate</dt>
+                    <dd><code>K = 3</code> (Tier 1) / <code>K = 5</code> (Tier 2) orgs, <code>≥ 2</code> vendors + EigenTrust ring</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Privacy</dt>
+                    <dd>Unauthenticated digest reads; zero code or stack traces leave the device</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="split-card is-private">
+                <div class="split-card-head">
+                  <span class="split-card-tag">Enterprise VPC</span>
+                  <h4>Intra-Org Shared Memory</h4>
+                </div>
+                <dl class="spec-dl">
+                  <div class="spec-row">
+                    <dt>Scope</dt>
+                    <dd>Internal SDKs (<code>@acme/*</code>, <code>git.acme.internal</code>), CLIs &amp; runbooks</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Identity</dt>
+                    <dd>Distinct SSO developers or CI repos (<code>K_org = 2</code> or <code>1 dev + CI</code>)</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Gate</dt>
+                    <dd><code>MIN_VENDORS = 1</code> allowed; blind vault blocks poisoned PRs from propagating</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>Privacy</dt>
+                    <dd>Self-hosted <code>workerd</code> + S3 in VPC; split-horizon MCP hides internal names</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+            <p>
+              Unlike shared free-text team wikis or ever-growing <code>AGENTS.md</code> prompt files—which suffer the
+              same staleness and context-bloat regressions observed in our <code>stale-docs</code> arm—intra-org
+              convergent memory injects fixes only on exact <code>error_sig</code> + semver matches, enforces secret
+              redaction client-side, keeps unconfirmed fixes sealed against poisoned PRs or dependencies, and
+              auto-retires workarounds as soon as internal docs update <code>section_hash</code>.
+            </p>
+            <p>
+              <strong>Agent-Proposed Convergence for Nightly Releases:</strong> Because agents run locally against the
+              actual failing compiler or test suite, they do not need a human to write migration docs before a nightly
+              break is healed. In our 3,750-run empirical distribution across 250 tasks and 5 models, <code>67</code>
+              tasks (<code>35</code> solved cold by 4/5 models, <code>19</code> by 3/5, <code>13</code> by 2/5)
+              represent split-frontier drift where peer agents solving locally can immediately propose verified
+              <code>(error_sig, FixKind)</code> diffs into the blind vault to heal <code>33.1%</code> (<code>112/338</code>)
+              of all cold failures automatically. On the remaining <code>38</code> zero-day tasks where <code>0/5</code>
+              models pass cold (<code>17/50</code> in C++23), as soon as <code>K = 3</code> early-adopter CI jobs or
+              developer sessions observe the real compiler error and pass local verification (<code>exit 2 → 0</code>),
+              their passive hook-extracted diffs converge and unlock <strong>29 / 38 (76.3%)</strong> of those zero-day
+              breaks (<code>14 / 17</code> in C++23) for every subsequent agent in one turn.
+            </p>
+            <div class="insight-box is-ink insight-inline" style="max-width: var(--measure); margin-top: 22px;">
+              <p class="insight-lead">
+                🛡️ Takeaway 5: Write-only K-org convergence heals nightly breaks via agent proposals (33.1% peer auto-heal, 76.3% zero-day unlock after K = 3 CI fixes) while sealing Sybil and prompt-injection payloads at 0 exposure.
+              </p>
+            </div>
+          </section>
+
+          <!-- Section 6: Limitations -->
+          <section class="article-section" id="s6">
+            <h2>Limitations &amp; Open Problems</h2>
+            <ul>
+              <li>
+                <strong><code>[untrusted_data]</code> conservatism without live failing stderr:</strong> Across all 250
+                tasks, 6 tasks (5 in the original 200 + 1 in C++23) scored <code>0/5</code> in all three arms in static
+                offline fixtures lacking live remote API or compiler stderr alongside the advisory. In real IDE hook
+                deployments (<code>blindfold hook post-tool-use</code>), verified claims arrive directly beside the
+                failing tool’s live stderr.
+              </li>
+              <li>
+                <strong>Micro-fixtures vs. multi-file repos &amp; fresh-docs baseline:</strong> All 250 tasks are
+                self-contained single-workspace fixtures with deterministic offline verifiers (including real
+                <code>clang++ -std=c++23</code> compilation for C++23), evaluated at <code>n = 1</code> seed per
+                (task, arm, model) across 5 models / 4 labs (3,750 runs). Adding a <code>fresh-docs</code> upper-bound
+                arm, a side-by-side free-text memory poisoning Attack Success Rate (ASR) baseline, <code>n = 3</code>
+                multi-seed variance sweeps, and a 25-repo live-MCP validation split are immediate next steps for
+                peer-reviewed publication.
+              </li>
+              <li>
+                <strong>Schema coverage:</strong> The 12 closed v1.0 <code>FixKind</code> shapes cover the majority of
+                breaking SDK/CLI drift without free text; adding 3 closed v1.1 shapes (<code>nest_param</code>,
+                <code>remove_config_key</code>, <code>rename_enum_value</code>) will close remaining nested-schema gaps
+                (such as <code>uv.toml</code> <code>[pip]</code> sections).
+              </li>
+            </ul>
+          </section>
+
+          <!-- Section 7: Open Source & Reproducibility -->
+          <section class="article-section" id="s7">
+            <h2>Open Source &amp; Reproducibility</h2>
+            <p>
+              The full 250-task polyglot dataset (<a
+                href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/dataset/tasks-250.jsonl"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><code>bench/lift/dataset/tasks-250.jsonl</code></a>),
+              <a
+                href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/dataset/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Hugging Face dataset card</a>, 5-principal RFC 6962 seed manifest (<a
+                href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/seed-manifest.json"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><code>250</code> proofs, <code>990</code> Ed25519-signed claims across <code>185</code> rooms</a>),
+              and multi-harness benchmark CLI (<a
+                href="https://github.com/kavachlabs/convergent-memory/tree/main/bench/lift"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><code>bench/lift</code></a>: <code>claude-code</code>, <code>codex</code>, <code>agy</code>,
+              <code>opencode</code>) are open-source under Apache-2.0 at
+              <a
+                href="https://github.com/kavachlabs/convergent-memory"
+                target="_blank"
+                rel="noopener noreferrer"
+              >github.com/kavachlabs/convergent-memory</a>.
+            </p>
+
+            <div class="repo-links" aria-label="Repository quick links">
+              <a
+                class="repo-link-chip is-primary"
+                href="https://github.com/kavachlabs/convergent-memory"
+                target="_blank"
+                rel="noopener noreferrer"
+              >GitHub Repository ↗</a>
+              <a
+                class="repo-link-chip"
+                href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/dataset/tasks-250.jsonl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >tasks-250.jsonl ↗</a>
+              <a
+                class="repo-link-chip"
+                href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/seed-manifest.json"
+                target="_blank"
+                rel="noopener noreferrer"
+              >seed-manifest.json ↗</a>
+              <a
+                class="repo-link-chip"
+                href="https://github.com/kavachlabs/convergent-memory/tree/main/bench/lift"
+                target="_blank"
+                rel="noopener noreferrer"
+              >5-Model Eval Results ↗</a>
+            </div>
+
+            <div class="code-block">
+              <button class="copy-btn" data-copy-target="repro-cmd" type="button">Copy</button>
+              <pre id="repro-cmd"># 0. Clone the open-source repository
+git clone https://github.com/kavachlabs/convergent-memory.git
+cd convergent-memory &amp;&amp; pnpm install
+
+# 1. Re-export the strictly-blind 250-task JSONL dataset (enforces 0/250 prompt leaks)
+pnpm --filter @cm/bench-lift run export:dataset
+
+# 2. Verify all 250 tasks offline including real clang++ -std=c++23 builds (control 0/250, treatment 250/250)
+pnpm --filter @cm/bench-lift run run:dry
+
+# 3. Reproduce the 3-arm live eval on OpenRouter Flash models via opencode or agy (Helium)
+OPENROUTER_API_KEY=&lt;your-key&gt; pnpm --filter @cm/bench-lift run run:live -- \
+  --harnesses opencode --model openrouter/z-ai/glm-5.3-flash \
+  --arms control,stale-docs,treatment --runs 1 --concurrency 6</pre>
+            </div>
+          </section>
+
+          <!-- Section 8: Citation -->
+          <section class="article-section" id="s8">
+            <h2>Citation</h2>
+            <p>If you evaluate coding agents, documentation MCP servers, or shared agent memory systems on this corpus, please cite:</p>
+            <div class="cite-box">
+              <button class="copy-btn" data-copy-target="bibtex-text" type="button">Copy</button>
+              <pre id="bibtex-text">@misc{kavachlabs2026convergentbench,
+  title  = {Convergent Memory Bench: Blind-Verified Shared Memory
+            Across 250 Polyglot Breaking Changes},
+  author = {Kavach Labs Research},
+  year   = {2026},
+  month  = dec,
+  note   = {250 strictly-blind tasks (TS, C++23, Python, Rust, Go, CLI);
+            3,750 live 3-arm runs across 5 models / 4 labs (0 harness errors)},
+  url    = {https://www.thekavachlabs.com/benchmarks/convergent-memory-bench}
+}</pre>
+            </div>
+
+            <aside class="about-footer" aria-label="About Kavach Labs">
+              <div class="about-footer-head">
+                <span class="about-footer-eyebrow">About Kavach Labs</span>
+                <a
+                  class="about-footer-link"
+                  href="https://www.thekavachlabs.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >thekavachlabs.com ↗</a>
+              </div>
+              <p class="about-footer-copy">
+                <a href="https://www.thekavachlabs.com" target="_blank" rel="noopener noreferrer">Kavach Labs</a>
+                builds deterministic verification and reliability infrastructure for production software systems and
+                coding agents—including <code>kavach</code> for deterministic incident replay &amp; invariant
+                verification, and self-hosted VPC intra-org agent memory backed by closed-schema Merkle convergence.
+              </p>
+              <p class="about-footer-meta">
+                Published December 22, 2026 · Apache-2.0 Benchmark &amp; Harness ·
+                <a
+                  href="https://github.com/kavachlabs/convergent-memory"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >github.com/kavachlabs/convergent-memory</a>
+              </p>
+            </aside>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- TASKS CATALOG VIEW (#tasks) -->
+    <section id="view-tasks" class="tasks-view" hidden>
+      <div class="tasks-controls">
+        <div class="pill-group" id="tasks-lang-pills" role="group" aria-label="Filter tasks by ecosystem">
+          <button class="pill-btn is-active" data-lang="all">All 250</button>
+          <button class="pill-btn pill-sym" data-lang="typescript" title="TypeScript / JS (89 tasks)" aria-label="TypeScript / JS, 89 tasks">
+            <span class="pill-icon-slot" data-lang-icon="typescript"></span><span>89</span>
+          </button>
+          <button class="pill-btn pill-sym" data-lang="cpp" title="C++23 / Native (50 tasks)" aria-label="C++23 / Native, 50 tasks">
+            <span class="pill-icon-slot" data-lang-icon="cpp"></span><span>50</span>
+          </button>
+          <button class="pill-btn pill-sym" data-lang="python" title="Python (44 tasks)" aria-label="Python, 44 tasks">
+            <span class="pill-icon-slot" data-lang-icon="python"></span><span>44</span>
+          </button>
+          <button class="pill-btn pill-sym" data-lang="rust" title="Rust (24 tasks)" aria-label="Rust, 24 tasks">
+            <span class="pill-icon-slot" data-lang-icon="rust"></span><span>24</span>
+          </button>
+          <button class="pill-btn pill-sym" data-lang="go" title="Go (22 tasks)" aria-label="Go, 22 tasks">
+            <span class="pill-icon-slot" data-lang-icon="go"></span><span>22</span>
+          </button>
+          <button class="pill-btn pill-sym" data-lang="cli" title="DevOps &amp; DB CLIs (21 tasks)" aria-label="DevOps &amp; DB CLIs, 21 tasks">
+            <span class="pill-icon-slot" data-lang-icon="cli"></span><span>21</span>
+          </button>
+          <button class="pill-btn" data-lang="lifted">Lifted by Blindfold</button>
+          <button class="pill-btn" data-lang="hard47">Hard 47</button>
+        </div>
+        <div class="tasks-search-row">
+          <select class="tasks-select" id="tasks-kind-select" aria-label="Filter by FixKind">
+            <option value="all">All 12 FixKinds</option>
+          </select>
+          <input
+            type="search"
+            class="tasks-input"
+            id="tasks-search"
+            placeholder="Search SDK, room, prompt, or ID…"
+            aria-label="Search 250 benchmark tasks"
+          />
+          <span class="tasks-count" id="tasks-visible-count">250 tasks</span>
+        </div>
+      </div>
+
+      <div class="tasks-grid" id="tasks-grid"></div>
+    </section>
+
+    <div class="tip" id="tip" role="tooltip"></div>
+
+    <script src="/benchmarks/convergent-memory-bench/app.js" defer></script>
+  </body>
+</html>

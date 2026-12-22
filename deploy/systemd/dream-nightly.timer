@@ -1,0 +1,14 @@
+# Nightly dream pass (retire, generalise, sandbox probes, gap reports, reputation incl. founders bootstrap,
+# digest warming, signed tree-head publication). Same schedule as the Cloudflare cron "17 3 * * *" (UTC).
+# Enable: systemctl enable --now dream-nightly.timer
+[Unit]
+Description=Nightly dream pass
+
+[Timer]
+OnCalendar=*-*-* 03:17:00 UTC
+Persistent=true
+RandomizedDelaySec=60
+Unit=dream-run@nightly.service
+
+[Install]
+WantedBy=timers.target

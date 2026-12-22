@@ -1,0 +1,8 @@
+// LOCAL DRILL ONLY: a fake DNS-over-HTTPS (JSON) resolver so the cluster can complete dns_txt
+// verification without public DNS. The drill client PUTs the challenge record, the Principal DO reads it.
+{
+  "name": "fake-doh",
+  "main": "worker.js",
+  "no_bundle": true,
+  "compatibility_date": "2026-12-01"
+}

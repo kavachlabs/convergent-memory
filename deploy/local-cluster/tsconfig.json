@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "typeRoots": ["../../packages/mcp-local/node_modules/@types"],
+    "noEmit": true,
+    "paths": {
+      "@cm/client-core": ["../../packages/client-core/src/index.ts"],
+      "@cm/shared": ["../../packages/shared/src/index.ts"]
+    }
+  },
+  "files": ["drill-client.ts", "theater/theater.ts"]
+}

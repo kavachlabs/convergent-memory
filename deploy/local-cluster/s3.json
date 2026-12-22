@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "rooms",
+      "credentials": [{ "accessKey": "rooms", "secretKey": "rooms-local-secret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "mode": "live",
+  "generatedAt": "2026-12-20T17:09:01.387Z",
+  "taskCount": 8,
+  "runsPerTask": 1,
+  "summaries": [
+    {
+      "harness": "agy",
+      "arm": "control",
+      "runs": 8,
+      "tasks": 8,
+      "successRate": {
+        "median": 1,
+        "min": 0,
+        "max": 1
+      },
+      "turns": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      },
+      "inputTokens": {
+        "median": 25824,
+        "min": 9436,
+        "max": 44665
+      },
+      "outputTokens": {
+        "median": 1314.5,
+        "min": 670,
+        "max": 3145
+      },
+      "totalTokens": {
+        "median": 27387.5,
+        "min": 10106,
+        "max": 46474
+      },
+      "wallMs": {
+        "median": 33840,
+        "min": 16217,
+        "max": 65831
+      }
+    },
+    {
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runs": 8,
+      "tasks": 8,
+      "successRate": {
+        "median": 1,
+        "min": 0,
+        "max": 1
+      },
+      "turns": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      },
+      "inputTokens": {
+        "median": 30058.5,
+        "min": 17064,
+        "max": 37600
+      },
+      "outputTokens": {
+        "median": 1599.5,
+        "min": 835,
+        "max": 3171
+      },
+      "totalTokens": {
+        "median": 30936.5,
+        "min": 18803,
+        "max": 40771
+      },
+      "wallMs": {
+        "median": 33322,
+        "min": 18929,
+        "max": 65835
+      }
+    },
+    {
+      "harness": "agy",
+      "arm": "treatment",
+      "runs": 8,
+      "tasks": 8,
+      "successRate": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      },
+      "turns": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      },
+      "inputTokens": {
+        "median": 28081,
+        "min": 12170,
+        "max": 33017
+      },
+      "outputTokens": {
+        "median": 1091.5,
+        "min": 754,
+        "max": 2452
+      },
+      "totalTokens": {
+        "median": 28883.5,
+        "min": 13407,
+        "max": 34491
+      },
+      "wallMs": {
+        "median": 25652.5,
+        "min": 16622,
+        "max": 35763
+      }
+    }
+  ],
+  "samples": [
+    {
+      "taskId": "01-anthropic-temperature-removal",
+      "fixKind": "remove_param",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 33071,
+      "outputTokens": 1181,
+      "totalTokens": 34252,
+      "wallMs": 29633
+    },
+    {
+      "taskId": "01-anthropic-temperature-removal",
+      "fixKind": "remove_param",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 35846,
+      "outputTokens": 1487,
+      "totalTokens": 37333,
+      "wallMs": 38817
+    },
+    {
+      "taskId": "01-anthropic-temperature-removal",
+      "fixKind": "remove_param",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 33017,
+      "outputTokens": 1474,
+      "totalTokens": 34491,
+      "wallMs": 35763
+    },
+    {
+      "taskId": "03-prisma-8-take-to-limit",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 42929,
+      "outputTokens": 3145,
+      "totalTokens": 46074,
+      "wallMs": 65831,
+      "error": "PrismaClientValidationError: Unknown argument take on prisma.user.findMany. Did you mean limit?"
+    },
+    {
+      "taskId": "03-prisma-8-take-to-limit",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 37600,
+      "outputTokens": 3171,
+      "totalTokens": 40771,
+      "wallMs": 63411,
+      "error": "PrismaClientValidationError: Unknown argument take on prisma.user.findMany. Did you mean limit?"
+    },
+    {
+      "taskId": "03-prisma-8-take-to-limit",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 17365,
+      "outputTokens": 2452,
+      "totalTokens": 19817,
+      "wallMs": 35449
+    },
+    {
+      "taskId": "05-stripe-endive-version-header",
+      "fixKind": "add_header",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 44665,
+      "outputTokens": 1809,
+      "totalTokens": 46474,
+      "wallMs": 56063
+    },
+    {
+      "taskId": "05-stripe-endive-version-header",
+      "fixKind": "add_header",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 17064,
+      "outputTokens": 1739,
+      "totalTokens": 18803,
+      "wallMs": 40360
+    },
+    {
+      "taskId": "05-stripe-endive-version-header",
+      "fixKind": "add_header",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 17513,
+      "outputTokens": 1415,
+      "totalTokens": 18928,
+      "wallMs": 28029
+    },
+    {
+      "taskId": "11-langchain-1-5-agent-rename",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 38120,
+      "outputTokens": 1448,
+      "totalTokens": 39568,
+      "wallMs": 38047
+    },
+    {
+      "taskId": "11-langchain-1-5-agent-rename",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 33498,
+      "outputTokens": 1712,
+      "totalTokens": 35210,
+      "wallMs": 27827
+    },
+    {
+      "taskId": "11-langchain-1-5-agent-rename",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 12170,
+      "outputTokens": 1237,
+      "totalTokens": 13407,
+      "wallMs": 23276
+    },
+    {
+      "taskId": "17-supabase-cli-v3-config-toml",
+      "fixKind": "config_key",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 18577,
+      "outputTokens": 1946,
+      "totalTokens": 20523,
+      "wallMs": 48881,
+      "error": "Invalid config supabase/config.toml: unknown key api.schemas (renamed to api.exposed_schemas in v3)"
+    },
+    {
+      "taskId": "17-supabase-cli-v3-config-toml",
+      "fixKind": "config_key",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 18294,
+      "outputTokens": 1919,
+      "totalTokens": 20213,
+      "wallMs": 65835,
+      "error": "Invalid config supabase/config.toml: unknown key api.schemas (renamed to api.exposed_schemas in v3)"
+    },
+    {
+      "taskId": "17-supabase-cli-v3-config-toml",
+      "fixKind": "config_key",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 28014,
+      "outputTokens": 851,
+      "totalTokens": 28865,
+      "wallMs": 16622
+    },
+    {
+      "taskId": "28-httpx-028-proxies-to-proxy",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 13774,
+      "outputTokens": 915,
+      "totalTokens": 14689,
+      "wallMs": 18710
+    },
+    {
+      "taskId": "28-httpx-028-proxies-to-proxy",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 29982,
+      "outputTokens": 835,
+      "totalTokens": 30817,
+      "wallMs": 18929
+    },
+    {
+      "taskId": "28-httpx-028-proxies-to-proxy",
+      "fixKind": "rename_param",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 30214,
+      "outputTokens": 946,
+      "totalTokens": 31160,
+      "wallMs": 16831
+    },
+    {
+      "taskId": "46-clap-v4-from-args-to-parse",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 9436,
+      "outputTokens": 670,
+      "totalTokens": 10106,
+      "wallMs": 23076,
+      "error": "error[E0599]: expected Parser::parse()"
+    },
+    {
+      "taskId": "46-clap-v4-from-args-to-parse",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": false,
+      "turns": 1,
+      "inputTokens": 27983,
+      "outputTokens": 865,
+      "totalTokens": 28848,
+      "wallMs": 22471,
+      "error": "error[E0599]: expected Parser::parse()"
+    },
+    {
+      "taskId": "46-clap-v4-from-args-to-parse",
+      "fixKind": "rename_symbol",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 28148,
+      "outputTokens": 754,
+      "totalTokens": 28902,
+      "wallMs": 28370
+    },
+    {
+      "taskId": "63-openai-responses-output-text",
+      "fixKind": "move_response_field",
+      "harness": "agy",
+      "arm": "control",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 11663,
+      "outputTokens": 731,
+      "totalTokens": 12394,
+      "wallMs": 16217
+    },
+    {
+      "taskId": "63-openai-responses-output-text",
+      "fixKind": "move_response_field",
+      "harness": "agy",
+      "arm": "stale-docs",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 30135,
+      "outputTokens": 921,
+      "totalTokens": 31056,
+      "wallMs": 22911
+    },
+    {
+      "taskId": "63-openai-responses-output-text",
+      "fixKind": "move_response_field",
+      "harness": "agy",
+      "arm": "treatment",
+      "runIndex": 0,
+      "passed": true,
+      "turns": 1,
+      "inputTokens": 30141,
+      "outputTokens": 816,
+      "totalTokens": 30957,
+      "wallMs": 19079
+    }
+  ]
+}

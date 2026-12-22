@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Blindfold · Rooms</title>
+<link rel="icon" type="image/svg+xml" href="ui/brand/favicon.svg">
+<link rel="stylesheet" href="ui/index.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="cm-base">
+<a class="skip-link" href="#app" id="skip">Skip to content</a>
+<div id="banner" class="banner" role="alert" hidden></div>
+<header class="shell">
+  <a class="wordmark" href="#/"><span class="brand-mark" aria-hidden="true"></span><span>Blindfold</span></a>
+  <nav class="nav" aria-label="Pages"><a href="#/">Rooms</a><a href="#/metrics">Metrics</a><a href="#/poison">Poison the room</a><a href="#/status">Status</a></nav>
+  <div id="admin" class="operator" hidden>
+    <button id="op-btn" class="btn btn--quiet op-btn" type="button" popovertarget="op-pop" aria-haspopup="dialog">
+      <span class="op-dot" aria-hidden="true"></span><span>Operator</span><span id="op-state" class="sr-only">: no token</span>
+    </button>
+    <div id="op-pop" class="op-pop" popover role="dialog" aria-labelledby="op-h">
+      <h2 id="op-h">Operator token</h2>
+      <p class="op-help">Paste the read-only <code class="mono">METRICS_TOKEN</code> (never <code class="mono">ADMIN_TOKEN</code>) to see gateway counters. It stays in this tab only (sessionStorage) and is never put in a URL.</p>
+      <div id="op-form" class="op-form">
+        <label for="admin-token">Metrics token</label>
+        <input id="admin-token" type="password" autocomplete="off" spellcheck="false" placeholder="32+ characters">
+        <button id="admin-save" class="btn btn--primary" type="button">Use token</button>
+      </div>
+      <p id="admin-state" class="op-status" role="status"></p>
+      <button id="admin-clear" class="btn" type="button" hidden>Forget token</button>
+    </div>
+  </div>
+</header>
+<main id="app" tabindex="-1"><p class="sr-only">Loading…</p></main>
+<div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "@cm/sandbox-runner",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cm-sandbox-runner": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "esbuild src/cli.ts --bundle --format=esm --platform=node --target=node22 --external:node:* --outfile=dist/sandbox-runner.mjs"
+  },
+  "dependencies": {
+    "@cm/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.16"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@cm/mcp-local",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "blindfold": "./dist/cli.mjs",
+    "rooms-mcp": "./dist/cli.mjs",
+    "cm-org": "./dist/org-cli.mjs"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@cm/client-core": "workspace:*",
+    "@cm/shared": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16"
+  }
+}

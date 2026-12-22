@@ -1,0 +1,31 @@
+{
+  "name": "@cm/ph-demo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "cm-ph-demo": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "node scripts/build.mjs",
+    "render:media": "node scripts/render-media.mjs"
+  },
+  "dependencies": {
+    "@cm/bench-lift": "workspace:*",
+    "@cm/client-core": "workspace:*",
+    "@cm/demo-site": "workspace:*",
+    "@cm/shared": "workspace:*",
+    "@cm/ui-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "0.28.2",
+    "tsx": "^4.23.16"
+  }
+}
