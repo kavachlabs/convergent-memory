@@ -236,16 +236,26 @@ code {
   margin: 0 auto;
 }
 
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gain);
+  margin: 0 0 12px;
+}
+
 .hero h1 {
   font-family: var(--serif);
   font-weight: 380;
   font-variation-settings: "opsz" 48;
-  font-size: clamp(46px, 6.4vw, 84px);
-  line-height: 1.04;
+  font-size: clamp(38px, 4.9vw, 64px);
+  line-height: 1.08;
   letter-spacing: -0.025em;
   margin: 0 0 22px;
   color: var(--ink);
-  max-width: 960px;
+  max-width: 920px;
 }
 
 .hero-deck {
