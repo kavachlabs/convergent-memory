@@ -40,6 +40,7 @@ import {
   buildCodexMcpConfigArgs,
   buildOpencodeCliArgs,
   extractAgyUsage,
+  extractCodexUsage,
   extractOpencodeUsage,
   runDryExperiment,
   runLiveExperiment,
@@ -286,7 +287,7 @@ describe("bench/lift 3-arm runner, Codex MCP fix, & statistics", () => {
     const task = LIFT_TASKS[0]!;
     const curated = await buildCuratedClaimForTask(task, 0);
 
-    // 1. With valid mcp.json -> Codex receives `-c mcp_servers.*` flags.
+    // 1. With valid mcp.json -> Codex receives `-c mcp_servers.*` flags alongside workspace-write sandbox & ephemeral isolation.
     const cliWithMcp = buildCodexCliArgs({
       task,
       arm: "treatment",
@@ -294,10 +295,38 @@ describe("bench/lift 3-arm runner, Codex MCP fix, & statistics", () => {
       prompt: task.prompt,
       curated,
       mcpConfigPath: validMcpPath,
+      model: "gpt-6.2-sol",
       timeoutMs: 10_000,
     });
-    expect(cliWithMcp.slice(0, 3)).toEqual(["exec", "--json", "--full-auto"]);
+    expect(cliWithMcp.slice(0, 10)).toEqual([
+      "exec",
+      "--json",
+      "--ephemeral",
+      "--skip-git-repo-check",
+      "--ignore-user-config",
+      "--ignore-rules",
+      "-s",
+      "workspace-write",
+      "-c",
+      'approval_policy="never"',
+    ]);
+    expect(cliWithMcp).toContain("-m");
+    expect(cliWithMcp).toContain("gpt-6.2-sol");
     expect(cliWithMcp).toContain('mcp_servers.rooms.command="rooms-mcp"');
+
+    const codexUsage = extractCodexUsage(
+      [
+        JSON.stringify({ type: "thread.started", thread_id: "t1" }),
+        JSON.stringify({ type: "turn.started" }),
+        JSON.stringify({ type: "item.completed", item: { id: "i1", type: "tool_call", tool: "exec" } }),
+        JSON.stringify({ type: "item.completed", item: { id: "i2", type: "tool_call", tool: "exec" } }),
+        JSON.stringify({
+          type: "turn.completed",
+          usage: { input_tokens: 57261, cached_input_tokens: 54031, output_tokens: 190, reasoning_output_tokens: 0 },
+        }),
+      ].join("\n"),
+    );
+    expect(codexUsage).toEqual({ turns: 3, inputTokens: 57261, outputTokens: 190, totalTokens: 57451 });
 
     // 2. With missing/unparseable mcpConfigPath -> Codex automatically falls back to inline renderedContext!
     const cliFallback = buildCodexCliArgs({

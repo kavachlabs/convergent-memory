@@ -83,18 +83,31 @@ export function buildCodexMcpConfigArgs(mcpConfigPath: string | undefined): stri
 export function buildCodexCliArgs(inv: HarnessInvocation): string[] {
   const model = inv.model ?? process.env.CODEX_MODEL;
   const modelArgs = model ? ["-m", model] : [];
+  const baseArgs = [
+    "exec",
+    "--json",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "-s",
+    "workspace-write",
+    "-c",
+    'approval_policy="never"',
+    ...modelArgs,
+  ];
   if (inv.arm === "treatment") {
     const mcpArgs = buildCodexMcpConfigArgs(inv.mcpConfigPath);
     if (mcpArgs) {
-      return ["exec", "--json", "--full-auto", ...modelArgs, ...mcpArgs, inv.prompt];
+      return [...baseArgs, ...mcpArgs, inv.prompt];
     }
     const promptWithContext =
       inv.curated && !inv.prompt.includes(inv.curated.renderedContext)
         ? `${inv.prompt}\n\n${inv.curated.renderedContext}`
         : inv.prompt;
-    return ["exec", "--json", "--full-auto", ...modelArgs, promptWithContext];
+    return [...baseArgs, promptWithContext];
   }
-  return ["exec", "--json", "--full-auto", ...modelArgs, inv.prompt];
+  return [...baseArgs, inv.prompt];
 }
 
 export function resolveOpencodeBin(): string {
@@ -148,6 +161,82 @@ export function buildAgyCliArgs(inv: HarnessInvocation): string[] {
   ];
   if (model) args.push("--model", model);
   return args;
+}
+
+/**
+ * Extract usage, turn count, and optional error from `codex exec --json` JSONL output.
+ * Codex emits `item.completed` events (each `tool_call` corresponds to an agent step) and
+ * `turn.completed` events carrying cumulative `usage: { input_tokens, cached_input_tokens, output_tokens, ... }`.
+ */
+export function extractCodexUsage(stdout: string): {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  error?: string;
+} {
+  const lines = stdout
+    .trim()
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  let turnCompletedCount = 0;
+  let toolCallCount = 0;
+  let fallbackActionCount = 0;
+  let inputTokens = 0;
+  let outputTokens = 0;
+  let sawTurnUsage = false;
+  let errorMessage: string | undefined;
+
+  for (const line of lines) {
+    try {
+      const obj = JSON.parse(line) as Record<string, unknown>;
+      if (obj.type === "item.completed" && typeof obj.item === "object" && obj.item !== null) {
+        const item = obj.item as Record<string, unknown>;
+        if (item.type === "tool_call") {
+          toolCallCount++;
+        } else if (
+          item.type === "command_execution" ||
+          item.type === "file_change" ||
+          item.type === "mcp_tool_call"
+        ) {
+          fallbackActionCount++;
+        }
+      } else if (obj.type === "turn.completed") {
+        turnCompletedCount++;
+        const usage =
+          typeof obj.usage === "object" && obj.usage !== null ? (obj.usage as Record<string, unknown>) : null;
+        if (usage) {
+          sawTurnUsage = true;
+          if (typeof usage.input_tokens === "number") inputTokens += usage.input_tokens;
+          if (typeof usage.output_tokens === "number") outputTokens += usage.output_tokens;
+        }
+      } else if (obj.type === "turn.failed" || obj.type === "error") {
+        const errObj =
+          typeof obj.error === "object" && obj.error !== null ? (obj.error as Record<string, unknown>) : null;
+        const msg =
+          (errObj && typeof errObj.message === "string" ? errObj.message : undefined) ??
+          (typeof obj.message === "string" ? obj.message : undefined);
+        if (msg) errorMessage = msg;
+      }
+    } catch {
+      // Ignore non-JSON lines.
+    }
+  }
+
+  if (!sawTurnUsage) {
+    const fallback = extractUsage(stdout);
+    return { ...fallback, ...(errorMessage ? { error: errorMessage } : {}) };
+  }
+  const steps = toolCallCount > 0 ? toolCallCount : fallbackActionCount;
+  const turns = Math.max(1, steps + Math.max(1, turnCompletedCount));
+  return {
+    turns,
+    inputTokens,
+    outputTokens,
+    totalTokens: inputTokens + outputTokens,
+    ...(errorMessage ? { error: errorMessage } : {}),
+  };
 }
 
 /**
@@ -356,15 +445,20 @@ export const defaultHarnessAdapters: Record<HarnessName, HarnessAdapter> = {
   async codex(inv) {
     const args = buildCodexCliArgs(inv);
     const res = await spawnHarnessCli(process.env.CODEX_BIN ?? "codex", args, inv.workDir, inv.timeoutMs);
-    const usage = extractUsage(res.stdout);
+    const usage = extractCodexUsage(res.stdout);
     return {
-      ...usage,
+      turns: usage.turns,
+      inputTokens: usage.inputTokens,
+      outputTokens: usage.outputTokens,
+      totalTokens: usage.totalTokens,
       wallMs: res.wallMs,
       ...(res.timedOut
         ? { error: "timeout" }
         : res.exitCode !== 0
-          ? { error: res.stderr.slice(0, 200) || `exit ${res.exitCode}` }
-          : {}),
+          ? { error: (usage.error || res.stderr.trim() || res.stdout.trim()).slice(0, 200) || `exit ${res.exitCode}` }
+          : usage.error
+            ? { error: usage.error.slice(0, 200) }
+            : {}),
     };
   },
 
