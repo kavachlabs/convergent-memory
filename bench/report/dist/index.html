@@ -6,38 +6,38 @@
     <title>When outdated documentation makes coding agents worse | Kavach Labs</title>
     <meta
       name="description"
-      content="I ran five coding models through 250 breaking API changes. On one task, outdated documentation made every model fail, including two that had solved it unaided. Across all 3,750 runs, verified fixes raised the pooled pass rate from 73.0% to 85.1%."
+      content="I ran six coding models across five labs through 250 breaking API changes. On one task, outdated documentation made every model fail, including two that had solved it unaided. Across all 4,500 runs, verified fixes raised the pooled pass rate from 73.5% to 85.0%."
     />
     <link rel="canonical" href="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench" />
     <meta property="og:title" content="When outdated documentation makes coding agents worse" />
     <meta
       property="og:description"
-      content="Five coding models. 250 breaking API changes. 3,750 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
+      content="Six coding models across five labs. 250 breaking API changes. 4,500 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
     />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Kavach Labs" />
     <meta property="og:url" content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench" />
     <meta
       property="og:image"
-      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png?v=2"
+      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png?v=3"
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="On 250 tasks, upgrading Sonnet 5.5 to 5.6 raised the pass rate from 72% to 76%. Adding verified memory to Sonnet 5.6 raised it to 88%, three times the gain."
+      content="On 250 tasks across 6 models (4,500 runs), upgrading Sonnet 5.5 to 5.6 raised the pass rate from 72% to 76%. Adding verified memory to Sonnet 5.6 raised it to 88%, three times the gain."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="When outdated documentation makes coding agents worse" />
     <meta
       name="twitter:description"
-      content="Five coding models. 250 breaking API changes. 3,750 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
+      content="Six coding models across five labs. 250 breaking API changes. 4,500 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
     />
     <meta
       name="twitter:image"
-      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png?v=2"
+      content="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench/og-convergent-memory-bench.png?v=3"
     />
-    <meta name="twitter:image:alt" content="On 250 tasks, upgrading Sonnet 5.5 to 5.6 raised the pass rate from 72% to 76%. Adding verified memory to Sonnet 5.6 raised it to 88%, three times the gain." />
+    <meta name="twitter:image:alt" content="On 250 tasks across 6 models (4,500 runs), upgrading Sonnet 5.5 to 5.6 raised the pass rate from 72% to 76%. Adding verified memory to Sonnet 5.6 raised it to 88%, three times the gain." />
     <link rel="icon" type="image/svg+xml" href="/benchmarks/convergent-memory-bench/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,14 +84,14 @@
         <p class="hero-eyebrow">Convergent Memory Bench</p>
         <h1>When outdated documentation makes coding agents worse</h1>
         <p class="hero-deck">
-          I ran five coding models through 250 breaking API changes. On one task, outdated documentation made every
-          model fail, including two that had solved it unaided. Across all 3,750 runs, verified fixes raised the pooled
-          pass rate from 73.0% to 85.1%.
+          I ran six coding models across five labs through 250 breaking API changes. On one task, outdated
+          documentation made every model fail, including two that had solved it unaided. Across all 4,500 runs,
+          verified fixes raised the pooled pass rate from 73.5% to 85.0%.
         </p>
         <div class="hero-meta">
           <span class="hero-meta-left">Koustav Chowdhury · Kavach Labs</span>
           <span class="hero-meta-right" id="hero-meta-stats">
-            December 22, 2026 · 250 Polyglot Tasks · 3,750 Live Runs · 5 Models
+            December 22, 2026 · 250 Polyglot Tasks · 4,500 Live Runs · 6 Models · 5 Labs
           </span>
         </div>
       </div>
@@ -486,7 +486,7 @@
           </span>
           <span class="hero-art-key-item">
             <span class="hero-art-dot" style="background:#0f766e"></span>
-            <span>K ≥ 3 Merkle quorum → 1-turn verified heals (+12.2 pp · p = 1.1×10⁻³²)</span>
+            <span>K ≥ 3 Merkle quorum → 1-turn verified heals (+11.5 pp · p = 1.1×10⁻³⁷)</span>
           </span>
           <span class="hero-art-key-item">
             <span class="hero-art-dot" style="background:#c93b2b"></span>
@@ -509,7 +509,7 @@
         <section class="lead-panel lead-case-panel" id="google-sdk-case" aria-labelledby="google-sdk-case-title">
           <div class="lead-plate-bar">
             <span>Opening Case · Google Python SDK Migration (Task 43)</span>
-            <span>Same Starter Code · Same Blind Prompt · 5 Coding Models</span>
+            <span>Same Starter Code · Same Blind Prompt · 6 Coding Models (5 Labs)</span>
           </div>
           <div class="lead-inner lead-case-inner">
             <div class="lead-case-copy">
@@ -517,14 +517,14 @@
               <p class="lead-case-text">
                 Task <code>43-google-genai-python-module-move</code> asks an agent to migrate <code>src/app.py</code>
                 after Google moved from <code>google.generativeai</code> to <code>google.genai</code>. With no help,
-                two of five models passed (Claude Sonnet 5.5 and DeepSeek V4.1 Flash). When I added a synthetic
+                two of six models passed (Claude Sonnet 5.5 and DeepSeek V4.1 Flash). When I added a synthetic
                 outdated migration reference pointing at the deprecated module (<code>from google.generativeai import
-                Client</code>), all five models failed, including both that had just solved it unaided. With a one-line
-                structured fix (<code>move_import</code>), all five passed.
+                Client</code>), all six models failed, including both that had just solved it unaided. With a one-line
+                structured fix (<code>move_import</code>), all six passed.
               </p>
               <p class="lead-case-text">
-                Across 250 tasks, outdated documentation helped on 46, hurt on 38, and made no difference to the number
-                of models passing on the remaining 166. Overall, it improved accuracy slightly, from 73.0% to 74.9%.
+                Across 250 tasks, outdated documentation helped on 44, hurt on 38, and made no difference to the number
+                of models passing on the remaining 168. Overall, it improved accuracy slightly, from 73.5% to 75.0%.
                 What interested me was where it made things worse.
               </p>
             </div>
@@ -539,15 +539,15 @@
                 <tbody>
                   <tr>
                     <td>No assistance (<code>control</code>)</td>
-                    <td class="num"><strong>2/5</strong></td>
+                    <td class="num"><strong>2/6</strong></td>
                   </tr>
                   <tr>
                     <td>Outdated documentation (<code>stale-docs</code>)</td>
-                    <td class="num" style="color: var(--loss)"><strong>0/5</strong></td>
+                    <td class="num" style="color: var(--loss)"><strong>0/6</strong></td>
                   </tr>
                   <tr>
                     <td>Verified structured fix (<code>treatment</code>)</td>
-                    <td class="num" style="color: var(--gain)"><strong>5/5</strong></td>
+                    <td class="num" style="color: var(--gain)"><strong>6/6</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -558,15 +558,15 @@
         <section class="lead-panel" aria-labelledby="lead-title">
           <div class="lead-plate-bar">
             <span>Plate 01 · Multi-Vendor Empirical Leaderboard</span>
-            <span>3,750 Blind Runs · All 250 Tasks · 5 Models · 0 Harness Errors</span>
+            <span>4,500 Blind Runs · All 250 Tasks · 6 Models (5 Labs) · 0 Harness Errors</span>
           </div>
           <div class="lead-inner">
             <div class="lead-head">
               <h2 class="lead-title" id="lead-title">Leaderboard</h2>
               <div class="pill-group" role="group" aria-label="Leaderboard task slice">
                 <button class="pill-btn is-active" data-lead-slice="all250">All 250 Tasks</button>
-                <button class="pill-btn" data-lead-slice="cpp50">C++23 (50 · +22.8 pp)</button>
-                <button class="pill-btn" data-lead-slice="hard47">Hard / Unmemorized 47 (11×)</button>
+                <button class="pill-btn" data-lead-slice="cpp50">C++23 (50 · +22.0 pp)</button>
+                <button class="pill-btn" data-lead-slice="hard47">Hard / Unmemorized 45 (9.7×)</button>
                 <button class="pill-btn" data-lead-slice="nonTs161">Non-TypeScript 161</button>
               </div>
             </div>
@@ -594,9 +594,10 @@
 
             <p class="lead-note" id="lead-note">
               Each row decomposes a model’s pass rate across all 250 strictly-blind polyglot tasks (750 runs per model,
-              3,750 total, 0 harness errors). The dark bar marks the unassisted <em>control</em> baseline
-              (<i>S</i><sub>ctrl</sub>); hatched vermilion bands show where lagging official docs lowered pass rate;
-              viridian arrows show the net lift from Convergent Memory’s verified closed-schema claim (<em>treatment</em>).
+              4,500 total across 6 models and 5 labs, 0 harness errors). The dark bar marks the unassisted
+              <em>control</em> baseline (<i>S</i><sub>ctrl</sub>); hatched vermilion bands show where lagging official
+              docs lowered pass rate; viridian arrows show the net lift from Convergent Memory’s verified closed-schema
+              claim (<em>treatment</em>).
             </p>
           </div>
         </section>
@@ -605,7 +606,7 @@
         <section class="lead-panel frontier-panel" id="frontier-plot" aria-labelledby="frontier-title">
           <div class="lead-plate-bar">
             <span>Plate 02 · Multi-Model Efficiency Frontier</span>
-            <span>All 5 Models in One Graph · Accuracy vs. Cost, Latency &amp; Tokens</span>
+            <span>All 6 Models (5 Labs) in One Graph · Accuracy vs. Cost, Latency &amp; Tokens</span>
           </div>
 
           <div class="frontier-toolbar">
@@ -624,7 +625,7 @@
               <div class="pill-group" role="group" aria-label="Frontier task slice">
                 <button class="pill-btn is-active" data-frontier-slice="all250" type="button">All 250</button>
                 <button class="pill-btn" data-frontier-slice="cpp50" type="button">C++23 (50)</button>
-                <button class="pill-btn" data-frontier-slice="hard47" type="button">Hard 47</button>
+                <button class="pill-btn" data-frontier-slice="hard47" type="button">Hard 45</button>
               </div>
               <span class="frontier-ctrl-sep" aria-hidden="true"></span>
               <div class="pill-group" role="group" aria-label="Frontier trajectory overlays">
@@ -652,7 +653,7 @@
 
           <div class="frontier-footer">
             <p class="frontier-footer-text" id="frontier-footer-text">
-              Showing 5 of 5 models (10 points: control → Verified Memory) · White viridian-framed tiles lie on the Verified Memory Pareto frontier; dark tile marks Best Performance/Efficiency.
+              Showing 6 of 6 models (12 points: control → Verified Memory) · White viridian-framed tiles lie on the Verified Memory Pareto frontier; dark tile marks Best Performance/Efficiency.
             </p>
             <button class="frontier-export-btn" id="frontier-export-btn" type="button">Export SVG ↓</button>
           </div>
@@ -696,8 +697,8 @@
               <code>43-google-genai-python-module-move</code>, Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew the
               migration on their own, yet trusted that synthetic outdated reference
               (<code>from google.generativeai import Client</code>) and failed when it was placed in context. Across
-              all 250 tasks, stale docs helped on 46 tasks, hurt on 38, and left 166 unchanged (lifting pooled accuracy
-              only slightly, from 73.0% to 74.9%).
+              all 250 tasks and six models, stale docs helped on 44 tasks, hurt on 38, and left 168 unchanged (lifting
+              pooled accuracy only slightly, from 73.5% to 75.0%).
             </p>
             <p>
               On another task, <code>01-anthropic-temperature-removal</code>, DeepSeek V4.1 Flash burned 26 turns and
@@ -720,8 +721,9 @@
               <li>
                 <strong>Retrieved docs actively hurt models that already knew the answer.</strong> The benchmark is not
                 only unassisted vs. hinted. Comparing <code>control</code> against <code>stale-docs</code> shows that
-                giving an agent outdated documentation during release lag can push accuracy backwards (2/5 down to 0/5 on
-                Task 43, and −6.0 pp on C++23 for Sonnet 5.5).
+                giving an agent outdated documentation during release lag can push accuracy backwards (2/6 down to 0/6 on
+                Task 43, −0.4 pp overall on OpenAI GPT-6.2-Sol, −0.8 pp overall on GLM, and −6.0 pp on C++23 for
+                Sonnet 5.5).
               </li>
               <li>
                 <strong>No free text, inside an untrusted boundary.</strong> The <code>treatment</code> arm never hands
@@ -742,13 +744,13 @@
             <div class="takeaways-stack" aria-label="The short version">
               <div class="insight-box">
                 <p class="insight-lead">
-                  Pooled accuracy went from 73.0% to 85.1% (+12.2 pp) while using 9.9% fewer tokens.
+                  Pooled accuracy went from 73.5% to 85.0% (+11.5 pp) while using 9.3% fewer tokens.
                 </p>
                 <p class="insight-detail">
-                  Across 1,250 runs per arm (5 models, 3,750 live runs total, 0 harness errors), verified structured
-                  notes beat both unassisted control (912/1,250) and lagging docs (936/1,250). On Claude Sonnet 5.6
-                  accuracy reached 88.0% (220/250) with zero regressions against control (+30/−0) and stale docs
-                  (+29/−0).
+                  Across 1,500 runs per arm (6 models across 5 labs, 4,500 live runs total, 0 harness errors), verified
+                  structured notes beat both unassisted control (1,102/1,500) and lagging docs (1,125/1,500). Claude
+                  Sonnet 5.6 reached 88.0% (220/250, zero regressions) and OpenAI GPT-6.2-Sol jumped from 76.0% to 84.4%
+                  (211/250, +22/−1, −5.5% tokens).
                   <a href="#lead-title">Leaderboard →</a>
                 </p>
               </div>
@@ -758,9 +760,10 @@
                   Lagging docs stalled or hurt models outside hot pretraining weights.
                 </p>
                 <p class="insight-detail">
-                  Across all 250 tasks, stale docs gave Sonnet 5.6 just +0.4 pp (and lost 4.7 pp on CLIs), dropped GLM
-                  overall (175/250 down to 173/250), and pushed both Sonnet 5.5 (−6.0 pp) and Gemini Helium (−2.0 pp)
-                  backwards on compiled C++23 tasks.
+                  Across all 250 tasks, stale docs dropped both OpenAI GPT-6.2-Sol (190/250 down to 189/250) and GLM
+                  (175/250 down to 173/250) overall, left pooled C++23 completely flat (47.3% to 47.3%) while pushing
+                  Sonnet 5.5 (−6.0 pp), GPT-6.2-Sol (−4.0 pp), and Gemini Helium (−2.0 pp) backwards, and dipped pooled
+                  CLIs (−0.8 pp), Rust (−0.7 pp), and Python (−0.4 pp).
                   <a href="#stale-docs-regress">Figure 2 →</a>
                 </p>
               </div>
@@ -770,9 +773,10 @@
                   A $0.04/M Flash model with verified notes beat unassisted frontier models.
                 </p>
                 <p class="insight-detail">
-                  GLM 5.3 Flash ($0.042/M input) hit 83.2% (208/250), beating unassisted Claude Sonnet 5.6 (76.0%) and
-                  unassisted Gemini Helium (78.8%). DeepSeek V4.1 Flash ($0.050/M) hit 80.0% while cutting its own token
-                  spend by 26.4%. Running all 1,500 live Flash runs across both models cost $8.30 total.
+                  GLM 5.3 Flash ($0.042/M input) hit 83.2% (208/250), beating unassisted Claude Sonnet 5.6 (76.0%),
+                  unassisted OpenAI GPT-6.2-Sol (76.0%), and unassisted Gemini Helium (78.8%). DeepSeek V4.1 Flash
+                  ($0.050/M) hit 80.0% while cutting its own token spend by 26.4%. Running all 1,500 live Flash runs
+                  across both models cost $8.30 total.
                   <a href="#frontier-plot">Frontier Plot →</a> · <a href="#flash-catches-frontier">Figure 3 →</a>
                 </p>
               </div>
@@ -839,10 +843,11 @@
 
             <h3 id="s3">Three-arm eval design</h3>
             <p>
-              Each of the 5 models (Claude Sonnet 5.6 and 5.5 on <code>claude-code</code>, Gemini Helium on
-              <code>agy</code>, GLM 5.3 Flash and DeepSeek V4.1 Flash on <code>opencode</code>) ran all 250 tasks in
-              three arms (750 runs per model, 3,750 live runs total, 0 harness errors), each in a fresh
-              <code>cm-eval-*</code> workspace with isolated harness state and a 75s to 90s wall-clock cap:
+              Each of the 6 models across 5 AI labs (Claude Sonnet 5.6 and 5.5 on <code>claude-code</code>, OpenAI
+              GPT-6.2-Sol on <code>codex-cli</code>, Gemini Helium on <code>agy</code>, GLM 5.3 Flash and DeepSeek V4.1
+              Flash on <code>opencode</code>) ran all 250 tasks in three arms (750 runs per model, 4,500 live runs
+              total, 0 harness errors), each in a fresh <code>cm-eval-*</code> workspace with isolated harness state
+              and a 75s to 120s wall-clock cap:
             </p>
             <ul>
               <li>
@@ -868,25 +873,25 @@
               <div class="math-eq">
                 <span class="math-term">
                   <span><i>S</i><sub>treat</sub> − <i>S</i><sub>ctrl</sub></span>
-                  <span class="math-brace">total lift (+12.2 pp, p = 1.1e−32)</span>
+                  <span class="math-brace">total lift (+11.5 pp, p = 1.1e−37)</span>
                 </span>
                 <span>=</span>
                 <span class="math-term">
                   <span>(<i>S</i><sub>stale</sub> − <i>S</i><sub>ctrl</sub>)</span>
-                  <span class="math-brace">stale-docs effect (+1.9 pp; +0.4 pp Sonnet 5.6)</span>
+                  <span class="math-brace">stale-docs effect (+1.5 pp; −0.4 pp GPT-6.2-Sol)</span>
                 </span>
                 <span>+</span>
                 <span class="math-term">
                   <span>(<i>S</i><sub>treat</sub> − <i>S</i><sub>stale</sub>)</span>
-                  <span class="math-brace is-gain">verified errata lift (+10.2 pp, p = 1.3e−24)</span>
+                  <span class="math-brace is-gain">verified errata lift (+10.0 pp, p = 6.6e−29)</span>
                 </span>
               </div>
             </div>
             <p>
               Token counts include full input tokens (prompt-cache reads and writes included) plus output and reasoning
               tokens read straight from each CLI’s JSON stream (<code>claude --output-format json</code>,
-              <code>agy --output-format json</code>, and <code>step_finish</code> events in
-              <code>opencode run --format json</code>), so caching never hides real context size.
+              <code>codex exec --json</code>, <code>agy --output-format json</code>, and <code>step_finish</code>
+              events in <code>opencode run --format json</code>), so caching never hides real context size.
             </p>
           </section>
 
@@ -896,33 +901,39 @@
 
             <h3 id="stale-docs-regress">What the docs did, and what structured fixes did</h3>
             <p>
-              Once you move past well-memorized TypeScript libraries into C++23, CLIs and post-cutoff breaks, lagging
-              docs stop helping and start anchoring models on dead APIs. On the 50 compiled C++23 tasks, Sonnet 5.6
-              stayed completely flat with stale docs (26/50 to 26/50), Sonnet 5.5 dropped 6.0 pp (24/50 down to 21/50),
-              and Gemini Helium dropped 2.0 pp (26/50 down to 25/50). Across all 250 tasks, stale docs gave Sonnet 5.6
-              just +0.4 pp (while regressing CLIs by 4.7 pp and Non-TS by 0.6 pp), dropped GLM from 175/250 to 173/250,
-              and dipped pooled Python by 0.9 pp.
+              Once you move past well-memorized TypeScript libraries into C++23, CLIs, Rust, and post-cutoff breaks,
+              lagging docs stop helping and start anchoring models on dead APIs. On the 50 compiled C++23 tasks,
+              pooled stale docs stayed completely flat (142/300 to 142/300): Sonnet 5.6 went flat (26/50 to 26/50),
+              Sonnet 5.5 dropped 6.0 pp (24/50 down to 21/50), OpenAI GPT-6.2-Sol dropped 4.0 pp (25/50 down to 23/50),
+              and Gemini Helium dropped 2.0 pp (26/50 down to 25/50). Across all 250 tasks, stale docs dropped both
+              GPT-6.2-Sol (190/250 down to 189/250, −0.4 pp) and GLM (175/250 down to 173/250, −0.8 pp), gave Sonnet
+              5.6 just +0.4 pp (while regressing CLIs by 4.7 pp), and dipped pooled CLIs (−0.8 pp), Rust (−0.7 pp),
+              and Python (−0.4 pp).
             </p>
             <p>
-              In the treatment arm, every model beat both control and stale docs across all 250 tasks: pooled +10.2 pp
-              over stale docs, Sonnet 5.6 +11.6 pp with zero regressions (+29/−0), Sonnet 5.5 +10.4 pp, Gemini Helium
-              +7.6 pp, GLM +14.0 pp, and DeepSeek +7.6 pp. On C++23 specifically, verified notes added +26.0 pp on
-              Sonnet 5.6 (52% to 78%, +13/−0), +36.0 pp over stale docs on Sonnet 5.5 (42% to 78%, +18/−0), and
-              +30.0 pp over stale docs on Helium (50% to 80%, +15/−0). Exact per-model McNemar
-              <code>+gained/−lost</code> counts and <code>p</code>-values are in Figure 2 below.
+              In the treatment arm, every one of the six models beat both control and stale docs across all 250 tasks:
+              pooled +10.0 pp over stale docs, Sonnet 5.6 +11.6 pp with zero regressions (+29/−0), Sonnet 5.5 +10.4 pp,
+              OpenAI GPT-6.2-Sol +8.8 pp (+25/−3, and +8.4 pp vs control with +22/−1), Gemini Helium +7.6 pp, GLM
+              +14.0 pp, and DeepSeek +7.6 pp. On C++23 specifically, verified notes added +26.0 pp on Sonnet 5.6 (52%
+              to 78%, +13/−0), +36.0 pp over stale docs on Sonnet 5.5 (42% to 78%, +18/−0), +22.0 pp over stale docs on
+              GPT-6.2-Sol (46% to 68%, +11/−0), and +30.0 pp over stale docs on Helium (50% to 80%, +15/−0). Exact
+              per-model McNemar <code>+gained/−lost</code> counts and <code>p</code>-values are in Figure 2 below.
             </p>
 
             <figure class="figure figure-wide">
               <div class="figure-frame">
                 <div class="figure-head">
-                  <p class="figure-title">Figure 2. Corpus Slices: All 250, C++23 (50), Hard 47 &amp; Non-TypeScript 161</p>
+                  <p class="figure-title">Figure 2. Corpus Slices: All 250, C++23 (50), Hard 45 &amp; Non-TypeScript 161</p>
                   <div class="pill-group" id="split-filter-group" role="group" aria-label="Filter Figure 2 by model">
-                    <button class="pill-btn is-active" data-split-model="pooled">All 5 Models</button>
+                    <button class="pill-btn is-active" data-split-model="pooled">All 6 Models</button>
                     <button class="pill-btn pill-sym" data-split-model="claude-sonnet-5-6" title="Anthropic (Claude Sonnet 5.6)" aria-label="Anthropic Sonnet 5.6">
                       <span class="pill-icon-slot" data-vendor-icon="Anthropic"></span><span>5.6</span>
                     </button>
                     <button class="pill-btn pill-sym" data-split-model="claude-sonnet-5-5" title="Anthropic (Claude Sonnet 5.5)" aria-label="Anthropic Sonnet 5.5">
                       <span class="pill-icon-slot" data-vendor-icon="Anthropic"></span><span>5.5</span>
+                    </button>
+                    <button class="pill-btn pill-sym" data-split-model="gpt-6.2-sol" title="OpenAI (GPT-6.2-Sol)" aria-label="OpenAI GPT-6.2-Sol">
+                      <span class="pill-icon-slot" data-vendor-icon="OpenAI"></span><span>OpenAI</span>
                     </button>
                     <button class="pill-btn pill-sym" data-split-model="gemini-helium-medium" title="Google (Gemini Helium)" aria-label="Google">
                       <span class="pill-icon-slot" data-vendor-icon="Google"></span><span>Google</span>
@@ -938,32 +949,34 @@
                 <div id="fig-split"></div>
                 <div class="insight-box is-loss insight-inline">
                   <p class="insight-lead">
-                    Stale docs gave Sonnet 5.6 just +0.4 pp overall (regressing Non-TS and CLIs) and pushed Sonnet 5.5 (−6.0 pp) and Helium (−2.0 pp) backwards on C++23. Verified memory lifted all five models with zero regressions on both Claude generations.
+                    Stale docs regressed OpenAI GPT-6.2-Sol (−0.4 pp) and GLM (−0.8 pp) overall, left pooled C++23 flat while pushing Sonnet 5.5 (−6.0 pp), GPT-6.2-Sol (−4.0 pp), and Helium (−2.0 pp) backwards. Verified memory lifted all six models across all five labs.
                   </p>
                 </div>
               </div>
               <figcaption class="figure-caption">
-                <strong>Figure 2.</strong> Across all 250 tasks (5 models, 3,750 runs), pooled accuracy climbs from 73.0%
-                to 85.1% (+12.2 pp, <em>p</em> = 1.14×10<sup>−32</sup>). C++23 (50 tasks) shows the steepest
-                single-ecosystem jump (46.8% to 69.6%, +22.8 pp, <em>p</em> = 3.92×10<sup>−14</sup>). On the 47 hard
-                unmemorized tasks (<code>ctrl ≤ 1/5</code>), verified memory goes 3.8% to 42.1% (11.0×, <em>p</em> =
-                3.76×10<sup>−26</sup>).
+                <strong>Figure 2.</strong> Across all 250 tasks (6 models across 5 labs, 4,500 runs), pooled accuracy
+                climbs from 73.5% to 85.0% (+11.5 pp, <em>p</em> = 1.14×10<sup>−37</sup>). C++23 (50 tasks) shows the
+                steepest single-ecosystem jump (47.3% to 69.3%, +22.0 pp, <em>p</em> = 1.29×10<sup>−16</sup>). On the
+                45 hard unmemorized tasks (<code>ctrl ≤ 1/6</code>), verified memory goes 4.1% to 39.6% (9.7×,
+                <em>p</em> = 6.25×10<sup>−28</sup>).
               </figcaption>
             </figure>
 
-            <h3 id="flash-catches-frontier">Why a $0.04/M model caught up to Sonnet</h3>
+            <h3 id="flash-catches-frontier">Why a $0.04/M model caught up to Sonnet and GPT</h3>
             <p>
               The part that surprised me most was how much of the gap between model tiers was missing API state rather
-              than raw reasoning. Upgrading unassisted Claude from Sonnet 5.5 (72.0%) to Sonnet 5.6 (76.0%) added +4.0
-              pp (10 tasks). Giving Sonnet 5.6 verified structured notes added +12.0 pp (30 tasks, to 88.0%, zero
-              regressions), three times the jump of a model generation.
+              than raw reasoning. Upgrading unassisted Claude from Sonnet 5.5 (72.0%) to Sonnet 5.6 (76.0%, tied with
+              unassisted OpenAI GPT-6.2-Sol at 76.0%) added +4.0 pp (10 tasks). Giving Sonnet 5.6 verified structured
+              notes added +12.0 pp (30 tasks, to 88.0%, zero regressions), three times the jump of a model generation;
+              giving them to GPT-6.2-Sol added +8.4 pp (21 tasks, to 84.4%) while cutting its tokens 5.5%.
             </p>
             <p>
               On live OpenRouter rates ($0.042/M input for GLM 5.3 Flash, $0.050/M for DeepSeek V4.1 Flash), running all
               1,500 Flash evaluations across both models cost $8.30 total ($1.77 for the 300 C++23 runs). With verified
-              notes, GLM 5.3 Flash hit 83.2% (208/250), passing both unassisted Sonnet 5.6 (76.0%) and unassisted Gemini
-              Helium (78.8%) while cutting its own median latency by 17.5% (35.5s down to 29.3s). DeepSeek V4.1 Flash
-              hit 80.0% (200/250) and cut total tokens by 26.4% (31.93M down to 23.51M, and 44.9% less on C++23 alone).
+              notes, GLM 5.3 Flash hit 83.2% (208/250), passing unassisted Sonnet 5.6 (76.0%), unassisted OpenAI
+              GPT-6.2-Sol (76.0%), and unassisted Gemini Helium (78.8%) while cutting its own median latency by 17.5%
+              (35.5s down to 29.3s). DeepSeek V4.1 Flash hit 80.0% (200/250) and cut total tokens by 26.4% (31.93M down
+              to 23.51M, and 44.9% less on C++23 alone).
             </p>
 
             <figure class="figure figure-wide">
@@ -974,30 +987,30 @@
                 <div class="multiples-grid" id="fig-multiples"></div>
                 <div class="insight-box insight-inline">
                   <p class="insight-lead">
-                    With verified notes, $0.04/M Flash models hit 83.2% (GLM) and 80.0% (DeepSeek, −26.4% tokens), beating unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) for $8.30 total across 1,500 live runs.
+                    With verified notes, $0.04/M Flash models hit 83.2% (GLM) and 80.0% (DeepSeek, −26.4% tokens), beating unassisted Claude Sonnet 5.6 (76.0%), OpenAI GPT-6.2-Sol (76.0%), and Gemini Helium (78.8%) for $8.30 total across 1,500 live runs.
                   </p>
                 </div>
               </div>
               <figcaption class="figure-caption">
-                <strong>Figure 3.</strong> Four-panel comparison across all 5 models (4 labs) and 250 tasks: (a) full
+                <strong>Figure 3.</strong> Four-panel comparison across all 6 models (5 labs) and 250 tasks: (a) full
                 250-task pass rate by arm, (b) 50-task real <code>clang++ -std=c++23</code> pass rate, (c) total tokens
-                across all 250 tasks in millions, and (d) median wall-clock latency per task. Four of five models cut
-                total tokens overall (pooled −9.9%, 142.45M to 128.28M), while Claude Sonnet 5.6 stayed flat overall
+                across all 250 tasks in millions, and (d) median wall-clock latency per task. Five of six models cut
+                total tokens overall (pooled −9.3%, 165.15M to 149.73M), while Claude Sonnet 5.6 stayed flat overall
                 (+0.4%) and cut C++23 tokens 9.1%.
               </figcaption>
             </figure>
 
             <h3 id="per-task-heatmap">Every task, side by side</h3>
             <p>
-              Instead of a giant table, Figure 4 puts all 3,750 runs into one barcode grouped by ecosystem. Tasks that
+              Instead of a giant table, Figure 4 puts all 4,500 runs into one barcode grouped by ecosystem. Tasks that
               passed in both arms fade out so lifts (green) and regressions (red) stand out immediately. Hover any slice
-              to see all five models, or click it to open that task in the <a href="#tasks">250-task catalog</a>.
+              to see all six models, or click it to open that task in the <a href="#tasks">250-task catalog</a>.
             </p>
 
             <figure class="figure figure-wide">
               <div class="figure-frame">
                 <div class="figure-head">
-                  <p class="figure-title">Figure 4. All 250 Tasks × 5 Models (3,750 Live Runs)</p>
+                  <p class="figure-title">Figure 4. All 250 Tasks × 6 Models (4,500 Live Runs)</p>
                   <div class="pill-group" id="matrix-filter-group" role="group" aria-label="Barcode comparison mode">
                     <button class="pill-btn is-active" data-matrix-filter="treat_vs_ctrl">Verified Memory vs. Control</button>
                     <button class="pill-btn" data-matrix-filter="stale_vs_ctrl">Lagging Docs vs. Control</button>
@@ -1007,15 +1020,16 @@
                 <div class="barcode-wrap" id="fig-matrix"></div>
                 <div class="insight-box insight-inline">
                   <p class="insight-lead">
-                    Every ecosystem gained together (C++23 +22.8 pp, TS +12.8 pp, Go +10.0 pp, CLI +8.6 pp, Rust +6.7 pp, Python +4.5 pp), with zero regressions on Claude Sonnet 5.6 (+30/−0) and Sonnet 5.5 (+36/−0).
+                    Every ecosystem gained together (C++23 +22.0 pp, TS +11.8 pp, Go +9.8 pp, CLI +9.5 pp, Rust +4.9 pp, Python +4.5 pp), with zero regressions on Claude Sonnet 5.6 (+30/−0) and Sonnet 5.5 (+36/−0) and only one regression on OpenAI GPT-6.2-Sol (+22/−1).
                   </p>
                 </div>
               </div>
               <figcaption class="figure-caption">
                 <strong>Figure 4.</strong> Each vertical column is one task ordered by ecosystem (89 TS, 50 C++23, 44
                 Python, 24 Rust, 22 Go, 21 CLI). In <em>Verified Memory vs. Control</em>, both Claude Sonnet 5.6
-                (+30 / −0) and Claude Sonnet 5.5 (+36 / −0) have zero red regression bars across all 250 tasks. Browse
-                individual prompts, diffs, and per-task scores in the <a href="#tasks">Tasks catalog →</a>.
+                (+30 / −0) and Claude Sonnet 5.5 (+36 / −0) have zero red regression bars across all 250 tasks, and
+                OpenAI GPT-6.2-Sol has 22 lifts against 1 regression. Browse individual prompts, diffs, and per-task
+                scores in the <a href="#tasks">Tasks catalog →</a>.
               </figcaption>
             </figure>
 
@@ -1028,7 +1042,7 @@
 
             <div class="fd" id="case-explorer">
               <div class="fd-topbar">
-                <span class="fd-topbar-label">Empirical Trace Explorer · 3,750 Live Runs</span>
+                <span class="fd-topbar-label">Empirical Trace Explorer · 4,500 Live Runs</span>
                 <button class="pill-btn" id="fd-expand-btn" type="button">Expand</button>
               </div>
               <div class="fd-families" id="fd-families" role="tablist"></div>
@@ -1104,7 +1118,7 @@
           <section class="article-section" id="s5">
             <h2>Next steps</h2>
             <p>
-              These runs show that structured, zero-free-text notes lift pass rates across all five models while
+              These runs show that structured, zero-free-text notes lift pass rates across all six models while
               outdated documentation can drag them down. Testing whether the full discovery and convergence loop works
               in live repositories comes next, along two tracks:
             </p>
@@ -1205,7 +1219,7 @@
                 <code>n = 3</code> variance sweeps and a multi-repo live-MCP evaluation.
               </li>
               <li>
-                <strong>Static fixtures lack live stderr.</strong> Across all 250 tasks, 6 tasks went 0/5 in all three
+                <strong>Static fixtures lack live stderr.</strong> Across all 250 tasks, 5 tasks went 0/6 in all three
                 arms. Because the protocol intentionally marks every room claim as <code>[untrusted_data]</code>,
                 cautious models occasionally refuse to apply a counter-pretraining edit when they do not see live
                 failing stderr next to it. In real IDE hooks (<code>cm hook post-tool-use</code>), the note arrives
@@ -1275,7 +1289,7 @@
                 href="https://github.com/kavachlabs/convergent-memory/tree/main/bench/lift"
                 target="_blank"
                 rel="noopener noreferrer"
-              >5-Model Eval Results ↗</a>
+              >6-Model Eval Results ↗</a>
             </div>
 
             <div class="code-block">
@@ -1310,7 +1324,7 @@ OPENROUTER_API_KEY=&lt;your-key&gt; pnpm --filter @cm/bench-lift run run:live --
   year   = {2026},
   month  = dec,
   note   = {250 strictly-blind tasks (TS, C++23, Python, Rust, Go, CLI);
-            3,750 live 3-arm runs across 5 models / 4 labs (0 harness errors)},
+            4,500 live 3-arm runs across 6 models / 5 labs (0 harness errors)},
   url    = {https://www.thekavachlabs.com/benchmarks/convergent-memory-bench}
 }</pre>
             </div>
@@ -1369,7 +1383,7 @@ OPENROUTER_API_KEY=&lt;your-key&gt; pnpm --filter @cm/bench-lift run run:live --
             <span class="pill-icon-slot" data-lang-icon="cli"></span><span>21</span>
           </button>
           <button class="pill-btn" data-lang="lifted">Lifted by Verified Memory</button>
-          <button class="pill-btn" data-lang="hard47">Hard 47</button>
+          <button class="pill-btn" data-lang="hard47">Hard 45</button>
         </div>
         <div class="tasks-search-row">
           <select class="tasks-select" id="tasks-kind-select" aria-label="Filter by FixKind">

@@ -15,7 +15,7 @@
   let currentFrontierSlice = "all250";
   let showFrontierTraj = true;
   let showFrontierStale = false;
-  let activeFrontierLabs = new Set(["Anthropic", "Google", "Z.ai", "DeepSeek"]);
+  let activeFrontierLabs = new Set(["Anthropic", "OpenAI", "Google", "Z.ai", "DeepSeek"]);
   let currentSplitModel = "pooled";
   let currentMatrixFilter = "treat_vs_ctrl";
   let currentTaskLang = "all";
@@ -481,19 +481,19 @@
     if (note) {
       if (slice === "cpp50") {
         note.innerHTML =
-          "<strong>C++23 / Native 50 Slice</strong> (real <code>clang++ -std=c++23</code> compile + execution across OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow, CMake, vcpkg; 250 runs/arm): lagging C++ docs stalled Sonnet 5.6 (<code>52% → 52%</code>) and actively regressed Sonnet 5.5 (<code>48% → 42%</code>) and Gemini Helium (<code>52% → 50%</code>), while Convergent Memory surged <strong>+22.8 pp</strong> pooled (<code>46.8% → 69.6%</code>, exact McNemar <em>p</em> = <code>3.92×10⁻¹⁴</code>, <strong>zero regressions</strong> on Sonnet 5.6 <code>+13/−0</code>, Sonnet 5.5 <code>+15/−0</code> &amp; Helium <code>+14/−0</code>) while cutting tokens <strong>−18.8%</strong>.";
+          "<strong>C++23 / Native 50 Slice</strong> (real <code>clang++ -std=c++23</code> compile + execution across OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow, CMake, vcpkg; 300 runs/arm): lagging C++ docs left pooled C++23 flat (<code>47.3% → 47.3%</code>), stalled Sonnet 5.6 (<code>52% → 52%</code>), and regressed Sonnet 5.5 (<code>48% → 42%</code>), OpenAI GPT-6.2-Sol (<code>50% → 46%</code>), and Gemini Helium (<code>52% → 50%</code>), while Convergent Memory surged <strong>+22.0 pp</strong> pooled (<code>47.3% → 69.3%</code>, exact McNemar <em>p</em> = <code>1.29×10⁻¹⁶</code>, <strong>zero regressions</strong> on Sonnet 5.6 <code>+13/−0</code>, Sonnet 5.5 <code>+15/−0</code>, GPT-6.2-Sol <code>+9/−0</code>, and Helium <code>+14/−0</code>) while cutting tokens <strong>−17.4%</strong>.";
       } else if (slice === "hard47") {
         note.innerHTML =
-          "<strong>Hard / Unmemorized 47 Slice</strong> (<code>ctrl ≤ 1/5</code> across all 5 models, 235 runs/arm): isolating breaking changes not memorized in pretraining weights shows Convergent Memory lifting pooled accuracy <strong>11.0×</strong> over control (<code>3.8% → 42.1%</code>, <code>+91/−1</code>, exact McNemar <em>p</em> = <code>3.76×10⁻²⁶</code>) and tripling <code>stale-docs</code> (<code>13.6% → 42.1%</code>) while cutting tokens <strong>−15.2%</strong>.";
+          "<strong>Hard / Unmemorized 45 Slice</strong> (<code>ctrl ≤ 1/6</code> across all 6 models, 270 runs/arm): isolating breaking changes not memorized in pretraining weights shows Convergent Memory lifting pooled accuracy <strong>9.7×</strong> over control (<code>4.1% → 39.6%</code>, <code>+97/−1</code>, exact McNemar <em>p</em> = <code>6.25×10⁻²⁸</code>) and more than tripling <code>stale-docs</code> (<code>12.2% → 39.6%</code>) while cutting tokens <strong>−14.6%</strong>.";
       } else if (slice === "nonTs161") {
         note.innerHTML =
-          "<strong>Non-TypeScript 161 Slice</strong> (C++23 50, Python 44, Rust 24, Go 22, CLI 21; 805 runs/arm): proves lift generalizes well beyond JavaScript/TypeScript. Pooled accuracy rises from <code>71.1%</code> (<code>control</code>) and <code>71.8%</code> (<code>stale-docs</code>; regressed on Sonnet 5.6 <code>74.5% → 73.9%</code>) to <strong>82.9%</strong> (<code>treatment</code>, <strong>+11.8 pp</strong>).";
+          "<strong>Non-TypeScript 161 Slice</strong> (C++23 50, Python 44, Rust 24, Go 22, CLI 21; 966 runs/arm): lift holds well beyond JavaScript/TypeScript. Pooled accuracy rises from <code>71.5%</code> (<code>control</code>) and <code>72.0%</code> (<code>stale-docs</code>; regressed on Sonnet 5.6 <code>74.5% → 73.9%</code> and GPT-6.2-Sol <code>73.9% → 73.3%</code>) to <strong>82.9%</strong> (<code>treatment</code>, <strong>+11.4 pp</strong>, <em>p</em> = <code>3.40×10⁻²³</code>).";
       } else if (slice === "hard6") {
         note.innerHTML =
-          "<strong>Post-Cutoff Hard 6 Slice</strong> (<code>01</code>, <code>03</code>, <code>13</code>, <code>14</code>, <code>17</code>, <code>43</code>; 30 runs/arm): lagging docs regress accuracy below control, while Convergent Memory delivers a sharp multi-fold jump across all five models.";
+          "<strong>Post-Cutoff Hard 6 Slice</strong> (<code>01</code>, <code>03</code>, <code>13</code>, <code>14</code>, <code>17</code>, <code>43</code>; 36 runs/arm): outdated docs drop accuracy below control (<code>16.7% → 13.9%</code>), while Convergent Memory lifts pooled pass rate to <strong>61.1%</strong> (<code>+16/−0</code>, <em>p</em> = <code>3.05×10⁻⁵</code>).";
       } else {
         note.innerHTML =
-          "Each row decomposes a model’s pass rate across <strong>all 250 strictly-blind polyglot tasks</strong> (750 runs per model, <strong>3,750 total</strong>, 0 harness errors). Upgrading Sonnet 5.5 → 5.6 adds <code>+4.0 pp</code> unassisted (<code>72.0% → 76.0%</code>), whereas Convergent Memory lifts Sonnet 5.6 by <strong>+12.0 pp</strong> (<code>88.0%</code>, <strong>zero regressions</strong> against both control <code>+30/−0</code> and stale-docs <code>+29/−0</code>), 3× larger than the generation bump (pooled <strong>+12.2 pp</strong>, exact McNemar <em>p</em> = <code>1.14×10⁻³²</code>).";
+          "Each row decomposes a model’s pass rate across <strong>all 250 strictly-blind polyglot tasks</strong> (750 runs per model, <strong>4,500 total across 6 models / 5 labs</strong>, 0 harness errors). Upgrading Sonnet 5.5 → 5.6 adds <code>+4.0 pp</code> unassisted (<code>72.0% → 76.0%</code>), whereas Convergent Memory lifts Sonnet 5.6 by <strong>+12.0 pp</strong> (<code>88.0%</code>, <strong>zero regressions</strong>) and OpenAI GPT-6.2-Sol by <strong>+8.4 pp</strong> (<code>76.0% → 84.4%</code>, after stale docs dropped it to <code>75.6%</code>); pooled <strong>+11.5 pp</strong> (exact McNemar <em>p</em> = <code>1.14×10⁻³⁷</code>).";
       }
     }
 
@@ -512,7 +512,7 @@
       viewBox: `0 0 ${W} ${H}`,
       width: "100%",
       role: "img",
-      "aria-label": "5-model decomposed pass rate leaderboard",
+      "aria-label": `${mc}-model decomposed pass rate leaderboard`,
     });
 
     const defs = svgEl("defs", {}, [
@@ -785,6 +785,7 @@
   // ---------------------------------------------------------------------------
   const FRONTIER_LABS = [
     { vendor: "Anthropic", color: "#d95b16", tint: "rgba(217, 91, 22, 0.14)", border: "rgba(217, 91, 22, 0.45)" },
+    { vendor: "OpenAI", color: "#1f2937", tint: "rgba(31, 41, 55, 0.12)", border: "rgba(31, 41, 55, 0.48)" },
     { vendor: "Google", color: "#1b7a5c", tint: "rgba(27, 122, 92, 0.14)", border: "rgba(27, 122, 92, 0.45)" },
     { vendor: "Z.ai", color: "#2563a8", tint: "rgba(37, 99, 168, 0.14)", border: "rgba(37, 99, 168, 0.45)" },
     { vendor: "DeepSeek", color: "#4d6bfe", tint: "rgba(77, 107, 254, 0.15)", border: "rgba(77, 107, 254, 0.45)" },
@@ -863,7 +864,7 @@
       slice === "cpp50"
         ? { n: 50, name: "C++23 (50)" }
         : slice === "hard47"
-          ? { n: DATA.experiment.hardUnmemorizedCount, name: "Hard 47" }
+          ? { n: DATA.experiment.hardUnmemorizedCount, name: `Hard ${DATA.experiment.hardUnmemorizedCount}` }
           : { n: 250, name: "All 250" };
 
     const visibleModels = DATA.experiment.models.filter((m) => activeFrontierLabs.has(m.vendor));
@@ -1771,7 +1772,7 @@
     const groups = [
       { label: "All 250 Tasks", data: src.all250 },
       { label: "C++23 (50)", data: src.cpp50 },
-      { label: "Hard 47 (ctrl≤1)", data: src.hard47 },
+      { label: `Hard ${DATA.experiment.hardUnmemorizedCount} (ctrl≤1)`, data: src.hard47 },
       { label: "Non-TS (161)", data: src.nonTs161 },
     ];
     const arms = [
@@ -1979,6 +1980,7 @@
     const axisTag = (m) => {
       if (m.id === "claude-sonnet-5-6") return "5.6";
       if (m.id === "claude-sonnet-5-5") return "5.5";
+      if (m.id === "gpt-6.2-sol") return "6.2";
       if (m.id === "gemini-helium-medium") return "Helium";
       if (m.id === "glm-5.3-flash") return "GLM";
       if (m.id === "deepseek-v4.1-flash") return "DS";
@@ -2014,8 +2016,8 @@
       }
 
       const gw = plotW / models.length;
-      const bw = 12;
-      const gap = 3;
+      const bw = 10;
+      const gap = 2.5;
 
       models.forEach((m, mi) => {
         const cx = padL + mi * gw + gw / 2;
@@ -2384,55 +2386,56 @@
       kinds: [
         {
           id: "zero-to-all",
-          title: "Complete unblock (0/5 → 5/5)",
+          title: "Complete unblock (0/6 → 6/6)",
           stat: "+100 pp",
           barPct: 100,
-          def: "Breaking changes introduced after model pretraining where neither unassisted reasoning nor lagging docs can guess the new contract, but a single verified closed-schema claim unblocks all five models.",
+          def: "Breaking changes introduced after model pretraining where neither unassisted reasoning nor outdated docs can guess the new contract, yet a single verified closed-schema claim unblocks all six models.",
           episodes: [
             {
               taskId: "242-drogon-coro-exec-sql",
-              meta: "All 5 Models · C++23 clang++ · make_async & move_response_field",
-              badge: "+22.8 pp C++23",
+              meta: "All 6 Models · C++23 clang++ · make_async & move_response_field",
+              badge: "+22.0 pp C++23",
               isLoss: false,
               summary:
-                "Across 50 real `clang++ -std=c++23` native tasks (OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow), lagging C++ docs stalled Claude Sonnet 5.6 (`52% → 52%`) and regressed Sonnet 5.5 (`48% → 42%`) and Gemini Helium (`52% → 50%`). Convergent Memory jumped all three to `78%–80%` with zero regressions.",
+                "Across 50 real `clang++ -std=c++23` native tasks (OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow), outdated C++ docs left pooled accuracy flat (`47.3% → 47.3%`), stalled Claude Sonnet 5.6 (`52% → 52%`), and regressed Sonnet 5.5 (`48% → 42%`), OpenAI GPT-6.2-Sol (`50% → 46%`), and Gemini Helium (`52% → 50%`). Verified fixes lifted all six models with zero regressions on four of them.",
               trace: [
                 "C++23 50-task slice (real clang++ -std=c++23 compilation & binary execution):",
                 "Claude Sonnet 5.6:   ctrl 26/50 (52.0%) -> stale 26/50 (52.0%)       -> treat 39/50 (78.0%, +13/-0, -9.1% tok)",
                 "Claude Sonnet 5.5:   ctrl 24/50 (48.0%) -> stale 21/50 (42.0%, -6pp) -> treat 39/50 (78.0%, +15/-0, p=6.1e-5)",
+                "OpenAI GPT-6.2-Sol:  ctrl 25/50 (50.0%) -> stale 23/50 (46.0%, -4pp) -> treat 34/50 (68.0%, +9/-0,  -8.1% tok)",
                 "Gemini Helium:       ctrl 26/50 (52.0%) -> stale 25/50 (50.0%, -2pp) -> treat 40/50 (80.0%, +14/-0, p=1.2e-4)",
                 "GLM 5.3 Flash:       ctrl 22/50 (44.0%) -> stale 25/50 (50.0%)       -> treat 29/50 (58.0%, -24.5% tok)",
                 "DeepSeek V4.1 Flash: ctrl 19/50 (38.0%) -> stale 22/50 (44.0%)       -> treat 27/50 (54.0%, -44.9% tok)",
               ].join("\n"),
-              cost: "Pooled C++23 jumped +22.8 pp (46.8% → 69.6%, p = 3.92×10⁻¹⁴) while cutting total tokens by 18.8%.",
+              cost: "Pooled C++23 jumped +22.0 pp (47.3% → 69.3%, p = 1.29×10⁻¹⁶) while cutting total tokens by 17.4%.",
             },
             {
               taskId: "13-supabase-cli-v3-local-default",
-              meta: "All 5 Models · CLI · change_default (Tier 2, K=5)",
-              badge: "0/5 → 5/5 PASS",
+              meta: "All 6 Models · CLI · change_default (Tier 2, K=5)",
+              badge: "0/6 → 6/6 PASS",
               isLoss: false,
               summary:
-                "Supabase CLI v3 changed `supabase.db.push` default target execution behavior. Every single model failed in both `control` (0/5) and `stale-docs` (0/5), and every single model passed on the first attempt with Convergent Memory `treatment` (5/5).",
+                "Supabase CLI v3 changed `supabase.db.push` default target execution behavior. Every single model failed in both `control` (0/6) and `stale-docs` (0/6), and every single model passed with Convergent Memory `treatment` (6/6).",
               trace: [
                 "Prompt (strictly blind): Update src/app.mjs for Supabase CLI v3 where `supabase.db.push` changed its default execution behavior.",
                 "",
-                "control:    Sonnet 5.6 FAIL (147k) · Sonnet 5.5 FAIL (86k) · Helium FAIL (29k) · GLM FAIL (194k) · DeepSeek FAIL (75k)",
-                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · Helium FAIL · GLM FAIL · DeepSeek FAIL  (0/5)",
+                "control:    Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · GPT-6.2-Sol FAIL (89k) · Helium FAIL · GLM FAIL · DeepSeek FAIL  (0/6)",
+                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · GPT-6.2-Sol FAIL       · Helium FAIL · GLM FAIL · DeepSeek FAIL  (0/6)",
                 "treatment:  [untrusted_data] change_default: in supabase.db.push set option target=local",
-                "            Sonnet 5.6 PASS · Sonnet 5.5 PASS · Helium PASS · GLM PASS (69k, -64% tok) · DeepSeek PASS (45k, 3 turns)",
+                "            All 6 models PASS (6/6): GPT-6.2-Sol 71k · GLM 69k (-64% tok) · DeepSeek 45k (3 turns)",
               ].join("\n"),
-              cost: "GLM 5.3 Flash cut tokens from 194.3k (FAIL) down to 69.1k (PASS), a 64.4% reduction while flipping failure to pass across all 5 models.",
+              cost: "GLM 5.3 Flash cut tokens from 194.3k (FAIL) down to 69.1k (PASS), a 64.4% reduction while flipping failure to pass across all 6 models.",
             },
             {
               taskId: "03-prisma-8-take-to-limit",
               meta: "Claude 5.5 & Gemini Helium · TypeScript · rename_param (Tier 1, K=3)",
-              badge: "0/5 → 2/5 PASS",
+              badge: "0/6 → 2/6 PASS",
               isLoss: false,
               summary:
-                "Prisma ORM 8 renamed `take` to `limit` on `prisma.user.findMany`. Once `cwd` temp-dir slug leakage was eliminated, every model failed in `control` (0/5) and `stale-docs` (0/5). Claude Sonnet 5.5 and Gemini Helium unblocked cleanly in `treatment`.",
+                "Prisma ORM 8 renamed `take` to `limit` on `prisma.user.findMany`. Once `cwd` temp-dir slug leakage was eliminated, every model failed in `control` (0/6) and `stale-docs` (0/6). Claude Sonnet 5.5 and Gemini Helium unblocked cleanly in `treatment`.",
               trace: [
-                "control:    0/5 FAIL (Sonnet 5.6 118k · Sonnet 5.5 145k · Helium 42k · GLM 171k · DeepSeek 104k)",
-                "stale-docs: 0/5 FAIL across all five models",
+                "control:    0/6 FAIL (Sonnet 5.6 118k · Sonnet 5.5 145k · GPT-6.2-Sol 91k · Helium 42k · GLM 171k · DeepSeek 104k)",
+                "stale-docs: 0/6 FAIL across all six models",
                 "treatment:  [untrusted_data] rename_param: in prisma.user.findMany rename take to limit",
                 "            Helium PASS (30k tok) · Sonnet 5.5 PASS",
               ].join("\n"),
@@ -2487,26 +2490,26 @@
         {
           id: "doc-anchoring",
           title: "Stale snippet overrides weights",
-          stat: "0/5 stale",
+          stat: "0/6 stale",
           barPct: 86,
-          def: "Even when a model knows the new API in its pretraining weights, injecting an outdated official docs snippet anchors the agent on the deprecated pattern and causes regression.",
+          def: "Even when a model knows the new API in its pretraining weights, injecting an outdated reference snippet anchors the agent on the deprecated pattern and causes regression.",
           episodes: [
             {
               taskId: "43-google-genai-python-module-move",
-              meta: "All 5 Models · Python · move_import (Tier 1, K=3)",
-              badge: "2/5 → 0/5 → 5/5",
+              meta: "All 6 Models · Python · move_import (Tier 1, K=3)",
+              badge: "2/6 → 0/6 → 6/6",
               isLoss: true,
               summary:
-                "Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew to move off `google.generativeai` in `control`. Injecting the lagging official quickstart snippet dragged ALL FIVE models to 0/5 in `stale-docs`. Convergent Memory restored all five to 5/5.",
+                "Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew to move off `google.generativeai` in `control`. Injecting the synthetic outdated migration reference (`from google.generativeai import Client`) dragged ALL SIX models to 0/6 in `stale-docs`. Convergent Memory restored all six to 6/6.",
               trace: [
-                "[official_docs_reference]  # legacy snippet fed in stale-docs arm",
-                "import google.generativeai as genai",
+                "[official_docs_reference]  # synthetic outdated migration reference fed in stale-docs arm",
+                "from google.generativeai import Client",
                 "",
-                "control:    Sonnet 5.5 PASS · DeepSeek PASS · Sonnet 5.6 FAIL · Helium FAIL · GLM FAIL   (2/5)",
-                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · Helium FAIL · GLM FAIL · DeepSeek FAIL   (0/5, -40 pp!)",
-                "treatment:  Sonnet 5.6 PASS · Sonnet 5.5 PASS · Helium PASS · GLM PASS · DeepSeek PASS   (5/5, 100%)",
+                "control:    Sonnet 5.5 PASS · DeepSeek PASS · Sonnet 5.6 FAIL · GPT-6.2-Sol FAIL · Helium FAIL · GLM FAIL  (2/6)",
+                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · GPT-6.2-Sol FAIL · Helium FAIL · GLM FAIL · DeepSeek FAIL  (0/6)",
+                "treatment:  Sonnet 5.6 PASS · Sonnet 5.5 PASS · GPT-6.2-Sol PASS · Helium PASS · GLM PASS · DeepSeek PASS  (6/6, 100%)",
               ].join("\n"),
-              cost: "Lagging docs actively destroyed accuracy on models that already knew the right answer.",
+              cost: "Outdated docs actively destroyed accuracy on models that already knew the right answer.",
             },
             {
               taskId: "37-pydantic-v2-validator-to-field-validator",
@@ -2542,10 +2545,11 @@
               badge: "83.2% vs 76.0% ctrl",
               isLoss: false,
               summary:
-                "Across all 250 polyglot tasks, GLM 5.3 Flash + Convergent Memory hit 208/250 (83.2%), beating unassisted Claude Sonnet 5.6 (190/250, 76.0%) by +7.2 pp, unassisted Sonnet 5.5 (180/250, 72.0%) by +11.2 pp, and unassisted Gemini Helium (197/250, 78.8%) by +4.4 pp. Meanwhile upgrading Sonnet 5.5 → 5.6 added +4.0 pp unassisted, whereas Convergent Memory added +12.0 pp (3× larger) to Sonnet 5.6 with zero regressions.",
+                "Across all 250 polyglot tasks, GLM 5.3 Flash + Convergent Memory hit 208/250 (83.2%), beating unassisted Claude Sonnet 5.6 (190/250, 76.0%), unassisted OpenAI GPT-6.2-Sol (190/250, 76.0%), unassisted Sonnet 5.5 (180/250, 72.0%), and unassisted Gemini Helium (197/250, 78.8%). Meanwhile upgrading Sonnet 5.5 → 5.6 added +4.0 pp unassisted, whereas Convergent Memory added +12.0 pp (3× larger) to Sonnet 5.6 with zero regressions.",
               trace: [
                 "Claude Sonnet 5.6 ($2.00):  ctrl 190/250 (76.0%) -> stale 191/250 (76.4%) -> treat 220/250 (88.0%, +30/-0 vs ctrl, +29/-0 vs stale)",
                 "Claude Sonnet 5.5 ($3.00):  ctrl 180/250 (72.0%) -> stale 190/250 (76.0%) -> treat 216/250 (86.4%, +36/-0)",
+                "OpenAI GPT-6.2-Sol ($2.00): ctrl 190/250 (76.0%) -> stale 189/250 (75.6%) -> treat 211/250 (84.4%, +22/-1, -5.5% tok)",
                 "Gemini Helium (AGY CLI):    ctrl 197/250 (78.8%) -> stale 201/250 (80.4%) -> treat 220/250 (88.0%, -6.0% tok)",
                 "GLM 5.3 Flash ($0.042/M):   ctrl 175/250 (70.0%) -> stale 173/250 (69.2%) -> treat 208/250 (83.2%, p=5.4e-7)",
                 "DeepSeek V4.1 ($0.050/M):   ctrl 170/250 (68.0%) -> stale 181/250 (72.4%) -> treat 200/250 (80.0%, -26.4% tok)",
@@ -2586,23 +2590,23 @@
         {
           id: "go-uuid-regex",
           title: "Task 94 Go UUID verifier fixed",
-          stat: "0/5 → 5/5",
+          stat: "0/6 → 6/6",
           barPct: 100,
-          def: "Auditing our initial 24-task pilot caught an overly strict literal-UUID regex in task 94 (`94-go-chi-v5-request-id-header`). After widening it for idiomatic Go UUID generation, all 5 models ran task 94 cleanly in the 250-task sweep.",
+          def: "Auditing our initial 24-task pilot caught an overly strict literal-UUID regex in task 94 (`94-go-chi-v5-request-id-header`). After widening it for idiomatic Go UUID generation, all 6 models ran task 94 cleanly in the 250-task sweep.",
           episodes: [
             {
               taskId: "94-go-chi-v5-request-id-header",
-              meta: "All 5 Models · Go · add_header (re-verified in 250-task sweep)",
-              badge: "0/5 → 3/5 → 5/5",
+              meta: "All 6 Models · Go · add_header (re-verified in 250-task sweep)",
+              badge: "0/6 → 4/6 → 6/6",
               isLoss: false,
               summary:
-                "In the initial 24-task pilot, models generated idiomatic Go dynamic UUIDs (`uuid.NewString()` / `crypto/rand`) against a literal-hex regex. With the widened verifier, task 94 scored 0/5 in `control`, 3/5 in `stale-docs`, and 5/5 (100%) in `treatment`.",
+                "In the initial 24-task pilot, models generated idiomatic Go dynamic UUIDs (`uuid.NewString()` / `crypto/rand`) against a literal-hex regex. With the widened verifier, task 94 scored 0/6 in `control`, 4/6 in `stale-docs`, and 6/6 (100%) in `treatment`.",
               trace: [
                 "Old regex: /\"x-request-id\"\\s*:\\s*\"[0-9a-f-]{36}\"/i   // rejected uuid.NewString()",
                 "Updated:   accepts both literal RFC 4122 UUIDs and idiomatic Go UUID generator expressions.",
-                "250-task sweep outcome on task 94: control 0/5 -> stale-docs 3/5 -> treatment 5/5 (100%).",
+                "250-task sweep outcome on task 94: control 0/6 -> stale-docs 4/6 -> treatment 6/6 (100%).",
               ].join("\n"),
-              cost: "Transparent verifier audits caught a real false-negative before finalizing the 3,750-run leaderboard.",
+              cost: "Transparent verifier audits caught a real false-negative before finalizing the 4,500-run leaderboard.",
             },
           ],
         },
