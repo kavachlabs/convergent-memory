@@ -82,7 +82,7 @@
     if (p >= 0.001) return p.toFixed(3);
     const [m, e] = p.toExponential(1).split("e");
     const sup = String(Number(e))
-      .replace("-", "−")
+      .replace("-", "⁻")
       .replace(/[0-9]/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
     return `${m}×10${sup}`;
   }
