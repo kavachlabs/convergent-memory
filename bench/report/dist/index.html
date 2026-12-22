@@ -12,7 +12,7 @@
     <meta property="og:title" content="When outdated documentation makes coding agents worse" />
     <meta
       property="og:description"
-      content="Sonnet 5.6 solved 30 more tasks with verified fixes. Upgrading from Sonnet 5.5 to 5.6 added 10. Explore all 3,750 runs across five coding models."
+      content="Five coding models. 250 breaking API changes. 3,750 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
     />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Kavach Labs" />
@@ -31,7 +31,7 @@
     <meta name="twitter:title" content="When outdated documentation makes coding agents worse" />
     <meta
       name="twitter:description"
-      content="Sonnet 5.6 solved 30 more tasks with verified fixes. Upgrading from Sonnet 5.5 to 5.6 added 10. Explore all 3,750 runs across five coding models."
+      content="Five coding models. 250 breaking API changes. 3,750 live runs. An open-source experiment measuring when documentation helps, when it hurts, and whether verified fixes improve agent performance."
     />
     <meta
       name="twitter:image"
@@ -503,8 +503,54 @@
 
     <!-- REPORT VIEW -->
     <div id="view-report" class="report-view">
-      <!-- Full-Width Framed Headline Leaderboard Panel -->
+      <!-- Full-Width Framed Opening Case + Headline Leaderboard Panels -->
       <div class="lead-panel-wrap">
+        <!-- Opening Case Plate: Google Python SDK Migration -->
+        <section class="lead-panel lead-case-panel" id="google-sdk-case" aria-labelledby="google-sdk-case-title">
+          <div class="lead-plate-bar">
+            <span>Opening Case · Google Python SDK Migration (Task 43)</span>
+            <span>Same Starter Code · Same Blind Prompt · 5 Coding Models</span>
+          </div>
+          <div class="lead-inner lead-case-inner">
+            <div class="lead-case-copy">
+              <h2 class="lead-title" id="google-sdk-case-title">Google Python SDK migration</h2>
+              <p class="lead-case-text">
+                Task <code>43-google-genai-python-module-move</code> asks an agent to migrate <code>src/app.py</code>
+                after Google moved <code>Client</code> from <code>google.generativeai</code> to
+                <code>google.genai</code>. With no help, two of five models passed (Claude Sonnet 5.5 and DeepSeek
+                V4.1 Flash). When I added the legacy quickstart snippet that still sits in old docs and cached RAG
+                indexes (<code>from google.generativeai import Client</code>), all five models failed, including both
+                that had just solved it unaided. With a one-line structured fix (<code>move_import</code>), all five
+                passed.
+              </p>
+            </div>
+            <div class="lead-case-table-wrap">
+              <table class="data-table" aria-label="Google Python SDK migration pass counts by context">
+                <thead>
+                  <tr>
+                    <th>Context</th>
+                    <th class="num">Models passing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>No assistance (<code>control</code>)</td>
+                    <td class="num"><strong>2/5</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Outdated documentation (<code>stale-docs</code>)</td>
+                    <td class="num" style="color: var(--loss)"><strong>0/5</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Verified structured fix (<code>treatment</code>)</td>
+                    <td class="num" style="color: var(--gain)"><strong>5/5</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <section class="lead-panel" aria-labelledby="lead-title">
           <div class="lead-plate-bar">
             <span>Plate 01 · Multi-Vendor Empirical Leaderboard</span>
@@ -614,8 +660,9 @@
         <aside class="contents" aria-label="Table of contents">
           <p class="contents-title">Contents</p>
           <ul class="toc-list" id="toc-list">
+            <li><a class="toc-link" href="#google-sdk-case">Google SDK migration</a></li>
             <li><a class="toc-link" href="#frontier-plot">Frontier Plot</a></li>
-            <li><a class="toc-link is-active" href="#s1">The Google SDK failure</a></li>
+            <li><a class="toc-link is-active" href="#s1">Why I ran this experiment</a></li>
             <li><a class="toc-link toc-sub" href="#the-obvious-objection">Why this is not trivial</a></li>
             <li><a class="toc-link toc-sub" href="#takeaways">The short version</a></li>
             <li><a class="toc-link" href="#s2">How the benchmark ran</a></li>
@@ -637,49 +684,15 @@
         </aside>
 
         <main class="article-main">
-          <!-- Section 1: The Google SDK failure -->
+          <!-- Section 1: Why I ran this experiment -->
           <section class="article-section" id="s1">
-            <h2>The Google SDK failure</h2>
+            <h2>Why I ran this experiment</h2>
             <p>
-              One task from the benchmark sums up why I ran this experiment. Task
-              <code>43-google-genai-python-module-move</code> asks a coding agent to migrate <code>src/app.py</code>
-              after Google moved <code>Client</code> off <code>google.generativeai</code> to <code>google.genai</code>.
-              With no assistance at all, two of the five models I tested (Claude Sonnet 5.5 and DeepSeek V4.1 Flash)
-              figured it out and passed.
+              The Google Python SDK run at the top of this page is not an isolated fluke. On
+              <code>43-google-genai-python-module-move</code>, Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew the
+              migration on their own, yet trusted the lagging snippet
+              (<code>from google.generativeai import Client</code>) and failed when it was placed in context.
             </p>
-            <p>
-              Then I gave all five models the legacy quickstart snippet that still sits in old documentation and cached
-              RAG indexes (<code>from google.generativeai import Client</code>). All five failed. Even the two models
-              that had just solved the task on their own deferred to the stale reference and broke their own fix. When I
-              supplied a one-line structured note instead (<code>move_import</code>: <code>Client</code> from
-              <code>google.generativeai</code> to <code>google.genai</code>), all five passed.
-            </p>
-
-            <div class="figure-frame" style="margin: 22px 0 24px; padding: 14px 18px;">
-              <table class="data-table" aria-label="Task 43 pass counts by context supplied">
-                <thead>
-                  <tr>
-                    <th>Context supplied (<code>43-google-genai-python-module-move</code>)</th>
-                    <th class="num">Models that passed</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>No assistance (<code>control</code>)</td>
-                    <td class="num"><strong>2/5</strong> (Sonnet 5.5, DeepSeek V4.1 Flash)</td>
-                  </tr>
-                  <tr>
-                    <td>Outdated documentation (<code>stale-docs</code>: <code>from google.generativeai import Client</code>)</td>
-                    <td class="num" style="color: var(--loss)"><strong>0/5</strong></td>
-                  </tr>
-                  <tr>
-                    <td>Verified structured fix (<code>treatment</code>: <code>move_import</code>)</td>
-                    <td class="num" style="color: var(--gain)"><strong>5/5</strong></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
             <p>
               On another task, <code>01-anthropic-temperature-removal</code>, DeepSeek V4.1 Flash burned 26 turns and
               802,636 tokens guessing in a loop before timing out at 75 seconds. Hand it a one-line typed note
