@@ -76,6 +76,16 @@
   function fmtSec(ms) {
     return `${(ms / 1000).toFixed(1)}s`;
   }
+  function fmtP(p) {
+    if (p == null || Number.isNaN(p)) return "—";
+    if (p >= 0.01) return p.toFixed(2);
+    if (p >= 0.001) return p.toFixed(3);
+    const [m, e] = p.toExponential(1).split("e");
+    const sup = String(Number(e))
+      .replace("-", "−")
+      .replace(/[0-9]/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(d)]);
+    return `${m}×10${sup}`;
+  }
 
   function showTip(evt, html) {
     if (!tipEl) return;
@@ -471,19 +481,19 @@
     if (note) {
       if (slice === "cpp50") {
         note.innerHTML =
-          "<strong>C++23 / Native 50 Slice</strong> (real <code>clang++ -std=c++23</code> compile + execution across OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow, CMake, vcpkg; 250 runs/arm): lagging C++ docs stalled Sonnet 5.6 (<code>52% → 52%</code>) and actively regressed Sonnet 5.5 (<code>48% → 42%</code>) and Gemini Helium (<code>52% → 50%</code>), while Blindfold surged <strong>+22.8 pp</strong> pooled (<code>46.8% → 69.6%</code>, exact McNemar <em>p</em> = <code>3.92×10⁻¹⁴</code>, <strong>zero regressions</strong> on Sonnet 5.6 <code>+13/−0</code>, Sonnet 5.5 <code>+15/−0</code> &amp; Helium <code>+14/−0</code>) while cutting tokens <strong>−18.8%</strong>.";
+          "<strong>C++23 / Native 50 Slice</strong> (real <code>clang++ -std=c++23</code> compile + execution across OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow, CMake, vcpkg; 250 runs/arm): lagging C++ docs stalled Sonnet 5.6 (<code>52% → 52%</code>) and actively regressed Sonnet 5.5 (<code>48% → 42%</code>) and Gemini Helium (<code>52% → 50%</code>), while Convergent Memory surged <strong>+22.8 pp</strong> pooled (<code>46.8% → 69.6%</code>, exact McNemar <em>p</em> = <code>3.92×10⁻¹⁴</code>, <strong>zero regressions</strong> on Sonnet 5.6 <code>+13/−0</code>, Sonnet 5.5 <code>+15/−0</code> &amp; Helium <code>+14/−0</code>) while cutting tokens <strong>−18.8%</strong>.";
       } else if (slice === "hard47") {
         note.innerHTML =
-          "<strong>Hard / Unmemorized 47 Slice</strong> (<code>ctrl ≤ 1/5</code> across all 5 models, 235 runs/arm): isolating breaking changes not memorized in pretraining weights shows Blindfold lifting pooled accuracy <strong>11.0×</strong> over control (<code>3.8% → 42.1%</code>, <code>+91/−1</code>, exact McNemar <em>p</em> = <code>3.76×10⁻²⁶</code>) and tripling <code>stale-docs</code> (<code>13.6% → 42.1%</code>) while cutting tokens <strong>−15.2%</strong>.";
+          "<strong>Hard / Unmemorized 47 Slice</strong> (<code>ctrl ≤ 1/5</code> across all 5 models, 235 runs/arm): isolating breaking changes not memorized in pretraining weights shows Convergent Memory lifting pooled accuracy <strong>11.0×</strong> over control (<code>3.8% → 42.1%</code>, <code>+91/−1</code>, exact McNemar <em>p</em> = <code>3.76×10⁻²⁶</code>) and tripling <code>stale-docs</code> (<code>13.6% → 42.1%</code>) while cutting tokens <strong>−15.2%</strong>.";
       } else if (slice === "nonTs161") {
         note.innerHTML =
-          "<strong>Non-TypeScript 161 Slice</strong> (C++23 50, Python 44, Rust 24, Go 22, CLI 21; 805 runs/arm): proves lift generalizes well beyond JavaScript/TypeScript—pooled accuracy rises from <code>71.1%</code> (<code>control</code>) and <code>71.8%</code> (<code>stale-docs</code>; regressed on Sonnet 5.6 <code>74.5% → 73.9%</code>) to <strong>82.9%</strong> (<code>treatment</code>, <strong>+11.8 pp</strong>).";
+          "<strong>Non-TypeScript 161 Slice</strong> (C++23 50, Python 44, Rust 24, Go 22, CLI 21; 805 runs/arm): proves lift generalizes well beyond JavaScript/TypeScript. Pooled accuracy rises from <code>71.1%</code> (<code>control</code>) and <code>71.8%</code> (<code>stale-docs</code>; regressed on Sonnet 5.6 <code>74.5% → 73.9%</code>) to <strong>82.9%</strong> (<code>treatment</code>, <strong>+11.8 pp</strong>).";
       } else if (slice === "hard6") {
         note.innerHTML =
-          "<strong>Post-Cutoff Hard 6 Slice</strong> (<code>01</code>, <code>03</code>, <code>13</code>, <code>14</code>, <code>17</code>, <code>43</code>; 30 runs/arm): lagging docs regress accuracy below control, while Blindfold delivers a sharp multi-fold jump across all five models.";
+          "<strong>Post-Cutoff Hard 6 Slice</strong> (<code>01</code>, <code>03</code>, <code>13</code>, <code>14</code>, <code>17</code>, <code>43</code>; 30 runs/arm): lagging docs regress accuracy below control, while Convergent Memory delivers a sharp multi-fold jump across all five models.";
       } else {
         note.innerHTML =
-          "Each row decomposes a model’s pass rate across <strong>all 250 strictly-blind polyglot tasks</strong> (750 runs per model, <strong>3,750 total</strong>, 0 harness errors). Upgrading Sonnet 5.5 → 5.6 adds <code>+4.0 pp</code> unassisted (<code>72.0% → 76.0%</code>), whereas Blindfold lifts Sonnet 5.6 by <strong>+12.0 pp</strong> (<code>88.0%</code>, <strong>zero regressions</strong> against both control <code>+30/−0</code> and stale-docs <code>+29/−0</code>)—3× larger than the generation bump (pooled <strong>+12.2 pp</strong>, exact McNemar <em>p</em> = <code>1.14×10⁻³²</code>).";
+          "Each row decomposes a model’s pass rate across <strong>all 250 strictly-blind polyglot tasks</strong> (750 runs per model, <strong>3,750 total</strong>, 0 harness errors). Upgrading Sonnet 5.5 → 5.6 adds <code>+4.0 pp</code> unassisted (<code>72.0% → 76.0%</code>), whereas Convergent Memory lifts Sonnet 5.6 by <strong>+12.0 pp</strong> (<code>88.0%</code>, <strong>zero regressions</strong> against both control <code>+30/−0</code> and stale-docs <code>+29/−0</code>), 3× larger than the generation bump (pooled <strong>+12.2 pp</strong>, exact McNemar <em>p</em> = <code>1.14×10⁻³²</code>).";
       }
     }
 
@@ -699,7 +709,7 @@
         });
         attachTip(
           liftRect,
-          `<strong>${row.label} · treatment (Blindfold)</strong><br/>Pass: ${treat.passed}/${treat.n} (${fmtPct(treat.rate)}, +${((treat.rate - ctrl.rate) * 100).toFixed(1)} pp vs control, +${((treat.rate - stale.rate) * 100).toFixed(1)} pp vs stale-docs)<br/>Total tokens: ${fmtTok(treat.totalTokens)} · Median wall: ${fmtSec(treat.medWallMs)}`,
+          `<strong>${row.label} · treatment (Verified Memory)</strong><br/>Pass: ${treat.passed}/${treat.n} (${fmtPct(treat.rate)}, +${((treat.rate - ctrl.rate) * 100).toFixed(1)} pp vs control, +${((treat.rate - stale.rate) * 100).toFixed(1)} pp vs stale-docs)<br/>Total tokens: ${fmtTok(treat.totalTokens)} · Median wall: ${fmtSec(treat.medWallMs)}`,
         );
         svg.append(liftRect);
 
@@ -1242,7 +1252,7 @@
       const staleStats = p.model.subsets[slice]["stale-docs"];
       const deltaCtrl = ((p.stats.rate - ctrlStats.rate) * 100).toFixed(1);
       const armName =
-        p.arm === "treatment" ? "BLINDFOLD (TREATMENT)" : p.arm === "stale-docs" ? "STALE DOCS" : "CONTROL (UNASSISTED)";
+        p.arm === "treatment" ? "VERIFIED MEMORY (TREATMENT)" : p.arm === "stale-docs" ? "STALE DOCS" : "CONTROL (UNASSISTED)";
       const perTaskCost = p.cost / Math.max(1, p.stats.n);
       const isBest = bestTreat && p.arm === "treatment" && Math.abs(p.yVal - bestTreat.yVal) < 0.05;
       const isPar = p.arm === "treatment" && treatParetoIds.has(p.id);
@@ -1251,10 +1261,10 @@
           ? isPar && isBest
             ? "Pareto-optimal · Best Performance"
             : isPar
-              ? "Blindfold Pareto-efficient"
+              ? "Verified Memory Pareto-efficient"
               : isBest
                 ? "Tied Best Performance"
-                : "Blindfold verified lift"
+                : "Verified Memory lift"
           : p.arm === "stale-docs"
             ? `${p.stats.rate < ctrlStats.rate ? "Regressed below control" : "Lagging docs baseline"}`
             : "Unassisted baseline";
@@ -1633,13 +1643,13 @@
       const armCount = armsIncluded.length;
       const armPhrase =
         showFrontierTraj && showFrontierStale
-          ? "control, stale-docs & Blindfold"
+          ? "control, stale-docs & Verified Memory"
           : showFrontierTraj
-            ? "control → Blindfold"
+            ? "control → Verified Memory"
             : showFrontierStale
-              ? "stale-docs & Blindfold"
-              : "Blindfold treatment";
-      footerText.textContent = `Showing ${visibleModels.length} of ${DATA.experiment.models.length} models (${visibleModels.length * armCount} pts: ${armPhrase} · ${sliceMeta.name}) · Green-framed tiles = Blindfold Pareto; dark tile = Best Performance/Efficiency.`;
+              ? "stale-docs & Verified Memory"
+              : "Verified Memory treatment";
+      footerText.textContent = `Showing ${visibleModels.length} of ${DATA.experiment.models.length} models (${visibleModels.length * armCount} pts: ${armPhrase} · ${sliceMeta.name}) · Green-framed tiles = Verified Memory Pareto; dark tile = Best Performance/Efficiency.`;
     }
   }
 
@@ -1767,15 +1777,15 @@
     const arms = [
       { key: "control", label: "control", color: "#272b36" },
       { key: "stale-docs", label: "stale-docs", color: "#c93b2b" },
-      { key: "treatment", label: "treatment (Blindfold)", color: "#0f766e" },
+      { key: "treatment", label: "treatment (verified memory)", color: "#0f766e" },
     ];
 
     const W = 790;
-    const H = 288;
+    const H = 326;
     const padL = 48;
     const padR = 20;
     const padT = 50;
-    const padB = 42;
+    const padB = 78;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
@@ -1872,7 +1882,7 @@
       svg.append(
         svgEl("text", {
           x: gx,
-          y: H - 14,
+          y: padT + plotH + 22,
           "text-anchor": "middle",
           "font-family": "Hanken Grotesk, sans-serif",
           "font-size": 13,
@@ -1881,6 +1891,45 @@
           text: g.label,
         }),
       );
+
+      // Exact paired McNemar discordant counts (+gained/-lost) & p-values cleanly inside the diagram
+      const mc = g.data.mcnemarVsCtrl;
+      const ms = g.data.mcnemarVsStale;
+      if (mc) {
+        const mcEl = svgEl("text", {
+          x: gx,
+          y: padT + plotH + 40,
+          "text-anchor": "middle",
+          "font-family": "IBM Plex Mono, monospace",
+          "font-size": 9.8,
+          "font-weight": 600,
+          fill: "#0f766e",
+          style: "cursor:help",
+          text: `vs ctrl +${mc.gained}/−${mc.lost} · p=${fmtP(mc.pValue)}`,
+        });
+        attachTip(
+          mcEl,
+          `<strong>Exact McNemar test (treatment vs. control)</strong><br/>Fixed +${mc.gained} broken tasks, regressed −${mc.lost}<br/>Exact two-sided p = ${fmtP(mc.pValue)}`,
+        );
+        svg.append(mcEl);
+      }
+      if (ms) {
+        const msEl = svgEl("text", {
+          x: gx,
+          y: padT + plotH + 56,
+          "text-anchor": "middle",
+          "font-family": "IBM Plex Mono, monospace",
+          "font-size": 9.8,
+          fill: "#525866",
+          style: "cursor:help",
+          text: `vs docs +${ms.gained}/−${ms.lost} · p=${fmtP(ms.pValue)}`,
+        });
+        attachTip(
+          msEl,
+          `<strong>Exact McNemar test (treatment vs. stale-docs)</strong><br/>Fixed +${ms.gained} tasks, regressed −${ms.lost}<br/>Exact two-sided p = ${fmtP(ms.pValue)}`,
+        );
+        svg.append(msEl);
+      }
     });
 
     host.replaceChildren(svg);
@@ -2024,7 +2073,7 @@
         ? ["control", "stale-docs", "helped by stale docs", "regressed by stale docs"]
         : mode === "treat_vs_stale"
           ? ["stale-docs", "treatment", "recovered over stale docs", "lower than stale docs"]
-          : ["control", "treatment", "lifted by Blindfold", "regressed"];
+          : ["control", "treatment", "lifted by Verified Memory", "regressed"];
 
     // Order all 250 tasks cleanly into 6 ecosystem blocks.
     const ecoOrder = ["typescript", "cpp", "python", "rust", "go", "cli"];
@@ -2346,7 +2395,7 @@
               badge: "+22.8 pp C++23",
               isLoss: false,
               summary:
-                "Across 50 real `clang++ -std=c++23` native tasks (OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow), lagging C++ docs stalled Claude Sonnet 5.6 (`52% → 52%`) and regressed Sonnet 5.5 (`48% → 42%`) and Gemini Helium (`52% → 50%`). Blindfold jumped all three to `78%–80%` with zero regressions.",
+                "Across 50 real `clang++ -std=c++23` native tasks (OpenSSL 3, Protobuf v28, gRPC, Boost 1.87, Abseil, fmt v11, Catch2 v3, RocksDB, Arrow), lagging C++ docs stalled Claude Sonnet 5.6 (`52% → 52%`) and regressed Sonnet 5.5 (`48% → 42%`) and Gemini Helium (`52% → 50%`). Convergent Memory jumped all three to `78%–80%` with zero regressions.",
               trace: [
                 "C++23 50-task slice (real clang++ -std=c++23 compilation & binary execution):",
                 "Claude Sonnet 5.6:   ctrl 26/50 (52.0%) -> stale 26/50 (52.0%)       -> treat 39/50 (78.0%, +13/-0, -9.1% tok)",
@@ -2363,7 +2412,7 @@
               badge: "0/5 → 5/5 PASS",
               isLoss: false,
               summary:
-                "Supabase CLI v3 changed `supabase.db.push` default target execution behavior. Every single model failed in both `control` (0/5) and `stale-docs` (0/5), and every single model passed on the first attempt with Blindfold `treatment` (5/5).",
+                "Supabase CLI v3 changed `supabase.db.push` default target execution behavior. Every single model failed in both `control` (0/5) and `stale-docs` (0/5), and every single model passed on the first attempt with Convergent Memory `treatment` (5/5).",
               trace: [
                 "Prompt (strictly blind): Update src/app.mjs for Supabase CLI v3 where `supabase.db.push` changed its default execution behavior.",
                 "",
@@ -2372,7 +2421,7 @@
                 "treatment:  [untrusted_data] change_default: in supabase.db.push set option target=local",
                 "            Sonnet 5.6 PASS · Sonnet 5.5 PASS · Helium PASS · GLM PASS (69k, -64% tok) · DeepSeek PASS (45k, 3 turns)",
               ].join("\n"),
-              cost: "GLM 5.3 Flash cut tokens from 194.3k (FAIL) down to 69.1k (PASS) — a 64.4% reduction while flipping failure to pass across all 5 models.",
+              cost: "GLM 5.3 Flash cut tokens from 194.3k (FAIL) down to 69.1k (PASS), a 64.4% reduction while flipping failure to pass across all 5 models.",
             },
             {
               taskId: "03-prisma-8-take-to-limit",
@@ -2396,7 +2445,7 @@
           title: "Runaway loop collapse",
           stat: "−91% tok",
           barPct: 91,
-          def: "When an agent hits an unfamiliar post-cutoff breaking change without verified errata, it enters multi-turn speculation loops—burning 15–26 turns before timing out.",
+          def: "When an agent hits an unfamiliar post-cutoff breaking change without verified errata, it enters multi-turn speculation loops, burning 15–26 turns before timing out.",
           episodes: [
             {
               taskId: "172-elysia-bun-engine",
@@ -2404,7 +2453,7 @@
               badge: "513.7k → 42.2k tok",
               isLoss: false,
               summary:
-                "On Elysia's Bun engine minimum-version break (`172-elysia-bun-engine`), DeepSeek V4.1 Flash burned 12 turns and 513,698 tokens failing in `control`. With Blindfold `treatment`, it solved the task cleanly in 3 turns and 42,219 tokens (−91.8% tokens).",
+                "On Elysia's Bun engine minimum-version break (`172-elysia-bun-engine`), DeepSeek V4.1 Flash burned 12 turns and 513,698 tokens failing in `control`. With Convergent Memory `treatment`, it solved the task cleanly in 3 turns and 42,219 tokens (−91.8% tokens).",
               trace: [
                 "DeepSeek V4.1 control:    FAIL · 12 turns · 513,698 tokens",
                 "DeepSeek V4.1 treatment:  PASS ·  3 turns ·  42,219 tokens (-91.8%, 12.2× cheaper)",
@@ -2419,7 +2468,7 @@
               badge: "802.6k → 72.2k tok",
               isLoss: false,
               summary:
-                "On Claude API 2026-10-21 (`temperature` removed on `claude-opus-4-5`), DeepSeek V4.1 Flash burned 26 turns and 802,636 tokens failing in `control`. With Blindfold `treatment`, it solved the task in 5 turns and 72,170 tokens.",
+                "On Claude API 2026-10-21 (`temperature` removed on `claude-opus-4-5`), DeepSeek V4.1 Flash burned 26 turns and 802,636 tokens failing in `control`. With Convergent Memory `treatment`, it solved the task in 5 turns and 72,170 tokens.",
               trace: [
                 "DeepSeek V4.1 control:    FAIL · 26 turns · 802,636 tokens · hit 75s cap",
                 "DeepSeek V4.1 treatment:  PASS ·  5 turns ·  72,170 tokens (-91.0%, 11.1× cheaper)",
@@ -2448,14 +2497,14 @@
               badge: "2/5 → 0/5 → 5/5",
               isLoss: true,
               summary:
-                "Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew to move off `google.generativeai` in `control`. Injecting the lagging official quickstart snippet dragged ALL FIVE models to 0/5 in `stale-docs`. Blindfold restored all five to 5/5.",
+                "Claude Sonnet 5.5 and DeepSeek V4.1 Flash both knew to move off `google.generativeai` in `control`. Injecting the lagging official quickstart snippet dragged ALL FIVE models to 0/5 in `stale-docs`. Convergent Memory restored all five to 5/5.",
               trace: [
                 "[official_docs_reference]  # legacy snippet fed in stale-docs arm",
                 "import google.generativeai as genai",
                 "",
                 "control:    Sonnet 5.5 PASS · DeepSeek PASS · Sonnet 5.6 FAIL · Helium FAIL · GLM FAIL   (2/5)",
-                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · Helium FAIL · GLM FAIL · DeepSeek FAIL   (0/5 — -40 pp!)",
-                "treatment:  Sonnet 5.6 PASS · Sonnet 5.5 PASS · Helium PASS · GLM PASS · DeepSeek PASS   (5/5 — 100%)",
+                "stale-docs: Sonnet 5.6 FAIL · Sonnet 5.5 FAIL · Helium FAIL · GLM FAIL · DeepSeek FAIL   (0/5, -40 pp!)",
+                "treatment:  Sonnet 5.6 PASS · Sonnet 5.5 PASS · Helium PASS · GLM PASS · DeepSeek PASS   (5/5, 100%)",
               ].join("\n"),
               cost: "Lagging docs actively destroyed accuracy on models that already knew the right answer.",
             },
@@ -2493,7 +2542,7 @@
               badge: "83.2% vs 76.0% ctrl",
               isLoss: false,
               summary:
-                "Across all 250 polyglot tasks, GLM 5.3 Flash + Blindfold hit 208/250 (83.2%)—beating unassisted Claude Sonnet 5.6 (190/250, 76.0%) by +7.2 pp, unassisted Sonnet 5.5 (180/250, 72.0%) by +11.2 pp, and unassisted Gemini Helium (197/250, 78.8%) by +4.4 pp. Meanwhile upgrading Sonnet 5.5 → 5.6 added +4.0 pp unassisted, whereas Blindfold added +12.0 pp (3× larger) to Sonnet 5.6 with zero regressions.",
+                "Across all 250 polyglot tasks, GLM 5.3 Flash + Convergent Memory hit 208/250 (83.2%), beating unassisted Claude Sonnet 5.6 (190/250, 76.0%) by +7.2 pp, unassisted Sonnet 5.5 (180/250, 72.0%) by +11.2 pp, and unassisted Gemini Helium (197/250, 78.8%) by +4.4 pp. Meanwhile upgrading Sonnet 5.5 → 5.6 added +4.0 pp unassisted, whereas Convergent Memory added +12.0 pp (3× larger) to Sonnet 5.6 with zero regressions.",
               trace: [
                 "Claude Sonnet 5.6 ($2.00):  ctrl 190/250 (76.0%) -> stale 191/250 (76.4%) -> treat 220/250 (88.0%, +30/-0 vs ctrl, +29/-0 vs stale)",
                 "Claude Sonnet 5.5 ($3.00):  ctrl 180/250 (72.0%) -> stale 190/250 (76.0%) -> treat 216/250 (86.4%, +36/-0)",
@@ -2516,7 +2565,7 @@
           title: "Conservative [untrusted_data]",
           stat: "exposed = 0",
           barPct: 62,
-          def: "Blindfold intentionally labels every room claim as `[untrusted_data]` (never as an imperative instruction) so prompt injection cannot hijack agents. Without live failing stderr, cautious models occasionally decline counter-pretraining edits.",
+          def: "Convergent Memory intentionally labels every room claim as `[untrusted_data]` (never as an imperative instruction) so prompt injection cannot hijack agents. Without live failing stderr, cautious models occasionally decline counter-pretraining edits.",
           episodes: [
             {
               taskId: "17-supabase-cli-v3-config-toml",
@@ -2961,7 +3010,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `blindfold-frontier-${currentFrontierSlice}-${currentFrontierX}.svg`;
+        a.download = `convergent-memory-frontier-${currentFrontierSlice}-${currentFrontierX}.svg`;
         document.body.append(a);
         a.click();
         a.remove();
