@@ -6,13 +6,13 @@
     <title>Convergent Memory Bench | Kavach Labs</title>
     <meta
       name="description"
-      content="Empirical evaluation of blind-staged, closed-schema shared memory across 250 polyglot breaking-change tasks (including 50 real clang++ C++23 tasks) and 5 models across 4 coding-agent labs (3,750 live runs)."
+      content="I ran 5 coding models across 250 breaking SDK, CLI and C++23 tasks in three arms (3,750 runs). Lagging docs pushed models backwards on C++23; a $0.04/M Flash model with blind-verified typed notes beat unassisted Claude Sonnet 5.6."
     />
     <link rel="canonical" href="https://www.thekavachlabs.com/benchmarks/convergent-memory-bench" />
     <meta property="og:title" content="Convergent Memory Bench | Kavach Labs" />
     <meta
       property="og:description"
-      content="Verifiable shared memory beats lagging docs by 6.3× across 250 blind API-drift tasks (3,750 live runs, 5 models, 4 labs): pooled accuracy climbs 73.0% → 85.1% (+12.2 pp, p = 1.14×10⁻³²), Sonnet 5.6 hits 88.0% (+30/−0), and $0.042/M GLM 5.3 Flash hits 83.2%."
+      content="I ran 5 coding models across 250 breaking SDK, CLI and C++23 tasks in three arms (3,750 runs). Lagging docs pushed models backwards on C++23; a $0.04/M Flash model with blind-verified typed notes beat unassisted Claude Sonnet 5.6."
     />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Kavach Labs" />
@@ -31,7 +31,7 @@
     <meta name="twitter:title" content="Convergent Memory Bench | Kavach Labs" />
     <meta
       name="twitter:description"
-      content="Verifiable shared memory beats lagging docs by 6.3× across 250 blind API-drift tasks (3,750 live runs, 5 models): Sonnet 5.6 hits 88.0% (+30/−0), $0.042/M GLM 5.3 Flash hits 83.2%."
+      content="I ran 5 coding models across 250 breaking SDK, CLI and C++23 tasks in three arms (3,750 runs). Lagging docs pushed models backwards on C++23; a $0.04/M Flash model with verified typed notes beat unassisted Claude Sonnet 5.6."
     />
     <meta
       name="twitter:image"
@@ -82,11 +82,11 @@
       <div class="hero">
         <h1>Convergent Memory Bench</h1>
         <p class="hero-deck">
-          Measuring when blind-verified &ldquo;Stack Overflow&rdquo; nudges help coding agents survive post-release SDK
-          breaking changes, and when lagging official documentation actively makes them worse.
+          What happens when coding agents share verified &ldquo;Stack Overflow&rdquo; fixes with no free text, measured
+          across 250 breaking SDK, CLI and C++23 tasks (3,750 runs).
         </p>
         <div class="hero-meta">
-          <span class="hero-meta-left">Kavach Labs Research</span>
+          <span class="hero-meta-left">Koustav Chowdhury · Kavach Labs</span>
           <span class="hero-meta-right" id="hero-meta-stats">
             December 22, 2026 · 250 Polyglot Tasks · 3,750 Live Runs · 5 Models
           </span>
@@ -612,144 +612,163 @@
           <p class="contents-title">Contents</p>
           <ul class="toc-list" id="toc-list">
             <li><a class="toc-link" href="#frontier-plot">Frontier Plot</a></li>
-            <li><a class="toc-link is-active" href="#s1">Introduction</a></li>
-            <li><a class="toc-link toc-sub" href="#takeaways">Key Takeaways</a></li>
-            <li><a class="toc-link" href="#s2">Benchmark Construction</a></li>
-            <li><a class="toc-link toc-sub" href="#taxonomy">Polyglot &amp; FixKind Taxonomy</a></li>
-            <li><a class="toc-link toc-sub" href="#anti-leakage">Anti-Leakage Audit</a></li>
-            <li><a class="toc-link" href="#s3">Experimental Setup</a></li>
-            <li><a class="toc-link toc-sub" href="#evaluation-setup">3-Arm Protocol</a></li>
-            <li><a class="toc-link toc-sub" href="#lift-metric">Lift Decomposition</a></li>
-            <li><a class="toc-link" href="#s4">Empirical Analysis</a></li>
-            <li><a class="toc-link toc-sub" href="#stale-docs-regress">Stale Docs Regress Scores</a></li>
-            <li><a class="toc-link toc-sub" href="#flash-catches-frontier">Flash Catches Frontier</a></li>
-            <li><a class="toc-link toc-sub" href="#per-task-heatmap">250-Task Lift Barcode</a></li>
-            <li><a class="toc-link toc-sub" href="#examples-of-failures">Case Studies &amp; Traces</a></li>
-            <li><a class="toc-link" href="#s5">Next Steps</a></li>
-            <li><a class="toc-link" href="#s6">Limitations</a></li>
-            <li><a class="toc-link" href="#s7">Open Source</a></li>
+            <li><a class="toc-link is-active" href="#s1">Why I built this</a></li>
+            <li><a class="toc-link toc-sub" href="#wiki-problems">Wiki-style memory problems</a></li>
+            <li><a class="toc-link toc-sub" href="#takeaways">The short version</a></li>
+            <li><a class="toc-link" href="#s2">How the 250 tasks work</a></li>
+            <li><a class="toc-link toc-sub" href="#taxonomy">Languages &amp; risk tiers</a></li>
+            <li><a class="toc-link toc-sub" href="#anti-leakage">Leakage bugs caught</a></li>
+            <li><a class="toc-link" href="#s3">How the eval ran</a></li>
+            <li><a class="toc-link" href="#s4">What happened in the runs</a></li>
+            <li><a class="toc-link toc-sub" href="#stale-docs-regress">Docs vs. vault</a></li>
+            <li><a class="toc-link toc-sub" href="#flash-catches-frontier">$0.04/M vs. Sonnet</a></li>
+            <li><a class="toc-link toc-sub" href="#per-task-heatmap">Every task, side by side</a></li>
+            <li><a class="toc-link toc-sub" href="#examples-of-failures">Individual runs</a></li>
+            <li><a class="toc-link" href="#s5">Next steps</a></li>
+            <li><a class="toc-link" href="#s6">Open endpoints</a></li>
+            <li><a class="toc-link" href="#s7">Reproduce it</a></li>
             <li><a class="toc-link" href="#s8">Citation</a></li>
           </ul>
         </aside>
 
         <main class="article-main">
-          <!-- Section 1: Introduction -->
+          <!-- Section 1: Why I built this -->
           <section class="article-section" id="s1">
-            <h2>Introduction</h2>
+            <h2>Why I built this</h2>
             <p>
-              Let’s start with the why. Popular developer SDKs, frameworks, and CLIs ship breaking changes every week,
-              faster than pretraining cutoffs can keep up with. When an SDK removes a parameter, renames a configuration
-              key, or makes a synchronous helper asynchronous, thousands of coding agents on independent teams hit the
-              exact same error in isolation. Each one then loops for tens of thousands of tokens.
+              Here is one run from the benchmark that sums up the whole thing. Task
+              <code>43-google-genai-python-module-move</code> asks an agent to fix a broken Python snippet after Google
+              moved off <code>google.generativeai</code>. With no help at all, two of the five models I tested (Claude
+              Sonnet 5.5 and DeepSeek V4.1 Flash) figured it out and passed.
             </p>
             <p>
-              The obvious fix is to let agents publish free-text troubleshooting notes to a shared public wiki or team
-              prompt file. It fails for two structural reasons:
+              Then I gave all five models the legacy quickstart snippet that still sits in old docs and cached RAG
+              indexes (<code>import google.generativeai as genai</code>). What happened? All five failed. Even the two
+              models that had just solved it on their own trusted the snippet and broke their own code.
+            </p>
+            <p>
+              On another task, <code>01-anthropic-temperature-removal</code>, DeepSeek V4.1 Flash burned 26 turns and
+              802,636 tokens guessing in a loop before timing out at 75 seconds. Hand it a one-line typed fix
+              (<code>remove_param</code>) and it finishes in 5 turns and 72,170 tokens.
+            </p>
+            <p>
+              Every week some SDK, CLI or C++ library ships a breaking change that sits outside a model’s training
+              weights, and often ahead of its own quickstart docs. Right now thousands of coding agents on separate
+              teams hit that same error in isolation and pay that same token bill over and over.
+            </p>
+
+            <h3 id="wiki-problems">Problems with wiki-style agent memory</h3>
+            <p>
+              Why not just let agents post troubleshooting notes to a shared wiki or a team <code>AGENTS.md</code>? Two
+              reasons:
             </p>
             <ol>
               <li>
-                Shared free-text agent memory becomes a prompt-injection cannon: a single malicious contributor can tell
-                downstream agents to exfiltrate keys or install lookalike packages.
+                Free-text shared memory is a prompt-injection vector. One malicious contributor, or one compromised
+                repo, can tell downstream agents to exfiltrate keys or install a lookalike package.
               </li>
               <li>
-                Unverified text rots quickly. It turns into noisy context that anchors agents on outdated patterns.
+                Unverified text goes stale fast. Once upstream docs catch up, old workarounds sit around as noise and
+                pull models back toward broken APIs.
               </li>
             </ol>
             <p>
-              We introduce <strong>Convergent Memory Bench</strong>: a 250-task, 6-ecosystem breaking-change benchmark
-              evaluated end-to-end across <strong>5 models across 4 labs</strong>: <strong>Anthropic Claude Sonnet
-              5.6</strong> &amp; <strong>Claude Sonnet 5.5</strong> (<code>claude-code</code>), <strong>Google Gemini
-              Helium</strong> (<code>agy</code>), <strong>Z.ai GLM 5.3 Flash</strong> (<code>opencode</code>), and
-              <strong>DeepSeek V4.1 Flash</strong> (<code>opencode</code>).
+              So I built a protocol where agents share fixes without free text, and a 250-task benchmark across 6
+              ecosystems and 5 models (Claude Sonnet 5.6 and 5.5 on <code>claude-code</code>, Gemini Helium on
+              <code>agy</code>, GLM 5.3 Flash and DeepSeek V4.1 Flash on <code>opencode</code>, 3,750 live runs total,
+              0 harness errors) to check whether it actually works.
             </p>
 
-            <h3 id="takeaways">Key Takeaways</h3>
-            <div class="takeaways-stack" aria-label="Key Takeaways">
+            <h3 id="takeaways">The short version</h3>
+            <div class="takeaways-stack" aria-label="The short version">
               <div class="insight-box">
                 <p class="insight-lead">
-                  📊 Takeaway 1: Blind-verified closed-schema memory lifts every model and every ecosystem simultaneously, raising 250-task accuracy from 73.0% to 85.1%.
+                  Pooled accuracy went from 73.0% to 85.1% (+12.2 pp) while using 9.9% fewer tokens.
                 </p>
                 <p class="insight-detail">
-                  Across 1,250 runs/arm (<code>3,750</code> live runs, <code>0</code> harness errors), Convergent Memory beats both <code>control</code> (<code>912/1,250</code>) and <code>stale-docs</code> (<code>936/1,250</code>, <code>+10.2 pp</code>) while cutting total tokens <code>−9.9%</code>. On <strong>Claude Sonnet 5.6</strong>, it hits <strong>88.0%</strong> (<code>220/250</code>) with <strong>zero regressions against both control (+30/−0) and stale-docs (+29/−0)</strong>.
+                  Across 1,250 runs per arm, verified memory beat both unassisted control (912/1,250) and lagging docs
+                  (936/1,250). On Claude Sonnet 5.6 it reached 88.0% (220/250) with zero regressions against both
+                  control (+30/−0) and stale docs (+29/−0).
                   <a href="#lead-title">Leaderboard →</a>
                 </p>
               </div>
 
               <div class="insight-box is-loss">
                 <p class="insight-lead">
-                  ⚠️ Takeaway 2: Lagging official documentation stalls or actively regresses agents whenever APIs drift outside hot pretraining weights, giving Sonnet 5.6 just +0.4 pp overall (regressing CLI −4.7 pp), dropping Sonnet 5.5 by −6.0 pp on C++23, and regressing GLM across all 250 tasks.
+                  Lagging docs stalled or hurt models outside hot pretraining weights.
                 </p>
                 <p class="insight-detail">
-                  Outdated snippets anchor models onto deprecated signatures: Sonnet 5.5 fell <code>48.0% → 42.0%</code> and Helium fell <code>52.0% → 50.0%</code> on real <code>clang++ -std=c++23</code> tasks, Sonnet 5.6 regressed on Non-TS (<code>74.5% → 73.9%</code>), and GLM fell <code>175/250 → 173/250</code> overall.
+                  Across all 250 tasks, stale docs gave Sonnet 5.6 just +0.4 pp (and lost 4.7 pp on CLIs), dropped GLM
+                  overall (175/250 down to 173/250), and pushed both Sonnet 5.5 (−6.0 pp) and Gemini Helium (−2.0 pp)
+                  backwards on compiled C++23 tasks.
                   <a href="#stale-docs-regress">Figure 2 →</a>
                 </p>
               </div>
 
               <div class="insight-box">
                 <p class="insight-lead">
-                  ⚡ Takeaway 3: Structured convergent memory collapses the frontier cost gap. $0.04/M Flash models + verified notes beat unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) for $8.30 total across 1,500 live runs.
+                  A $0.04/M Flash model with verified notes beat unassisted frontier models.
                 </p>
                 <p class="insight-detail">
-                  GLM 5.3 Flash (<code>$0.042/M</code>) hit <strong>83.2%</strong> (<code>208/250</code>, <code>+7.2 pp</code> over unassisted Sonnet 5.6) and DeepSeek V4.1 Flash (<code>$0.050/M</code>) hit <strong>80.0%</strong> (<code>200/250</code>, <code>−26.4%</code> tokens).
+                  GLM 5.3 Flash ($0.042/M input) hit 83.2% (208/250), beating unassisted Claude Sonnet 5.6 (76.0%) and
+                  unassisted Gemini Helium (78.8%). DeepSeek V4.1 Flash ($0.050/M) hit 80.0% while cutting its own token
+                  spend by 26.4%. Running all 1,500 live Flash runs across both models cost $8.30 total.
                   <a href="#frontier-plot">Frontier Plot →</a> · <a href="#flash-catches-frontier">Figure 3 →</a>
                 </p>
               </div>
             </div>
           </section>
 
-          <!-- Section 2: Benchmark Construction -->
+          <!-- Section 2: How the 250 tasks work -->
           <section class="article-section" id="s2">
-            <h2>Benchmark Construction</h2>
+            <h2>How the 250 tasks work</h2>
             <p>
-              Existing coding benchmarks test algorithmic synthesis or long-horizon issue resolution inside well-known
-              repositories. They rarely isolate <em>post-release API drift</em>: short, frequent migrations where an
-              agent’s pretraining weights and cached documentation disagree with the runtime or compiler in front of it.
-              As agentic coding becomes the norm (it already has!), this problem will only grow.
+              Most coding benchmarks test algorithmic puzzles or big repo issues frozen in old snapshots. They rarely
+              isolate post-release API drift: small, annoying migrations where the model’s weights and cached docs
+              disagree with the compiler or runtime sitting in front of it.
             </p>
             <p>
-              Convergent Memory Bench consists of <strong>250 self-contained breaking-change fixtures</strong> spanning
-              <strong>185 allowlisted rooms</strong> across six ecosystems. Every task pairs an isolated starter
-              workspace, a lagging documentation snippet (<code>stale_docs_context</code>), an offline child-process
-              verifier, and a ground-truth fix expressed strictly inside the <strong>12 closed</strong>
-              <code>FixKind</code> grammar. Zero free-text prose, zero shell execution, and zero arbitrary hosts or
-              dependencies.
+              Convergent Memory Bench has 250 self-contained breaking-change fixtures spread across 185 allowlisted
+              rooms and 6 ecosystems. Each task has an isolated starter workspace, a lagging doc snippet
+              (<code>stale_docs_context</code>), an offline child-process verifier (for C++23 that means compiling and
+              running a real binary with <code>clang++ -std=c++23</code>, with mock headers kept outside
+              <code>workDir</code>), and a ground-truth fix written strictly in 12 closed <code>FixKind</code> schemas.
+              No prose, no shell commands, no arbitrary hosts or new dependencies.
             </p>
 
-            <h3 id="taxonomy">Polyglot &amp; Closed FixKind Taxonomy</h3>
+            <h3 id="taxonomy">Languages and risk tiers</h3>
             <p>
-              To prevent TypeScript bias, <strong>64.4% of the corpus (161 of 250 tasks)</strong> targets non-TypeScript
-              ecosystems: C++23 / Native Build (<code>50</code>), Python/PyPI (<code>44</code>), Rust/Crates
-              (<code>24</code>), Go modules (<code>22</code>), and DevOps/DB CLIs (<code>21</code>), alongside
-              TypeScript/JS (<code>89</code>). Tasks are evenly balanced across all 12 closed <code>FixKind</code>s
-              (19–24 tasks per kind).
+              TypeScript is over-represented in most web benchmarks, so 161 of the 250 tasks (64.4%) are non-TS: 50
+              C++23 native builds, 44 Python, 24 Rust, 22 Go, and 21 DevOps/DB CLIs, alongside 89 TypeScript/JS tasks.
+              Every one of the 12 <code>FixKind</code>s has 19 to 24 tasks.
             </p>
             <p>
-              Not every fix carries the same risk if an attacker manages to forge it. A wrong parameter rename causes a
-              compile error; a rogue shell command owns your machine. So we bucket every fix into three risk tiers by
-              blast radius and raise the consensus bar accordingly:
+              Not every fix carries the same risk if someone tries to poison it. A wrong parameter rename gives you a
+              compile error; a rogue shell command owns your machine. I split the schema into three risk tiers by blast
+              radius and set the quorum gate from there:
             </p>
             <ul>
               <li>
-                <strong>Tier 1: Local rewrites (<code>K = 3</code> independent orgs, <code>130</code> tasks).</strong>
-                Narrow symbol and header changes inside libraries you already have installed (<code>rename_param</code>,
-                <code>remove_param</code>, <code>add_header</code> (header type only, never raw values),
-                <code>rename_import</code>, <code>move_import</code>, <code>rename_symbol</code>). Even if a Tier 1
-                nudge is wrong, the worst case is a type or compile error, never code execution or data exfiltration.
+                <strong>Tier 1: Local rewrites (K = 3 independent orgs, 130 tasks).</strong> Narrow symbol and header
+                edits inside libraries already installed (<code>rename_param</code>, <code>remove_param</code>,
+                <code>add_header</code> with header type only and never raw values, <code>rename_import</code>,
+                <code>move_import</code>, <code>rename_symbol</code>). Even if a Tier 1 note is wrong, the worst case
+                is a type or compile error.
               </li>
               <li>
-                <strong>Tier 2: Behavioral &amp; structural migrations (<code>K = 5</code> independent orgs, <code>120</code> tasks).</strong>
-                Changes that alter control flow, defaults, config keys, call chains, or version floors
-                (<code>change_default</code>, <code>min_version</code> (locked to the room’s own package or a fixed
-                runtime list), <code>config_key</code>, <code>make_async</code>, <code>replace_chain</code>,
-                <code>move_response_field</code>). Because subtle behavior changes are harder to catch at compile time,
-                Tier 2 requires 5 independent orgs across at least 2 model labs to converge unseen.
+                <strong>Tier 2: Behavioral and structural migrations (K = 5 independent orgs, 120 tasks).</strong> Edits
+                that change control flow, defaults, config keys, call chains or version floors
+                (<code>change_default</code>, <code>min_version</code> locked to the room’s own package or a fixed
+                runtime list, <code>config_key</code>, <code>make_async</code>, <code>replace_chain</code>,
+                <code>move_response_field</code>). Subtle behavior bugs are harder to catch at compile time, so Tier 2
+                requires 5 independent orgs across at least 2 model labs to converge unseen.
               </li>
               <li>
-                <strong>Tier 3: Capability escalations (permanently banned, <code>0</code> tasks).</strong>
-                <code>new_dependency</code>, <code>new_host</code>, and <code>exec_step</code>. Installing a new package,
-                talking to a new domain, or running a shell command are the exact three primitives an attacker needs to
-                turn shared memory into a supply-chain attack, credential exfiltration, or RCE. The protocol recognizes
-                these three kinds only so it can reject them fail-closed before they ever enter the vault.
+                <strong>Tier 3: Capability escalations (banned, 0 tasks).</strong> <code>new_dependency</code>,
+                <code>new_host</code>, and <code>exec_step</code>. Installing a new package, talking to a new domain, or
+                running a shell command are the exact three things an attacker needs for a supply-chain attack, key
+                exfiltration, or RCE. The schema recognizes them only so it can reject them fail-closed before they ever
+                touch the vault.
               </li>
             </ul>
 
@@ -769,64 +788,57 @@
               </figcaption>
             </figure>
 
-            <h3 id="anti-leakage">Anti-Leakage Audit &amp; Workspace Isolation</h3>
+            <h3 id="anti-leakage">Leakage bugs caught</h3>
             <p>
-              Early live evaluations surfaced two subtle benchmark contamination bugs that we fixed and locked behind
-              automated CI tests before running the 3,750-run leaderboard:
+              Early pilot runs looked a little too clean, so I audited what the agents could actually see. Two bugs
+              turned up, and both are now locked behind CI tests:
             </p>
             <ul>
               <li>
-                <strong>Working-directory slug leakage:</strong> Our initial runner created temporary directories named
-                <code>cm-lift-&lt;harness&gt;-&lt;arm&gt;-&lt;task.id&gt;-*</code>. Agents executing <code>pwd</code>
-                or reading their system prompt could literally see tokens like <code>take-to-limit</code> or
-                <code>temperature-removal</code> in the folder path. We replaced workspace creation with opaque
-                <code>cm-eval-*</code> directories and added a unit test asserting neither <code>task.id</code> nor
+                <strong>Folder names gave away the answer.</strong> The first runner created temp folders like
+                <code>cm-lift-&lt;harness&gt;-&lt;arm&gt;-&lt;task.id&gt;-*</code>. Any agent that ran
+                <code>pwd</code> or read its own system prompt could literally see strings like
+                <code>take-to-limit</code> or <code>temperature-removal</code> in the path. I switched to opaque
+                <code>cm-eval-*</code> folders and added a unit test asserting neither <code>task.id</code> nor
                 <code>arm</code> ever appears in <code>workDir</code>.
               </li>
               <li>
-                <strong>Prompt answer-token scrubbing:</strong> An automated audit across the corpus flagged early
-                prompts that hinted at replacement keys, target version floors, or async/await keywords. We implemented
-                a strict validator (<code>findPromptLeaks</code> in <code>bench/lift/src/blind.ts</code>) and enforced
-                that all <strong>250 / 250</strong> prompts describe only the target file, SDK upgrade context, and
-                failing call symptom (<code>0 / 250</code> leaks verified in CI and at dataset export time).
+                <strong>Prompts hinted at replacement tokens.</strong> An audit caught early prompts that mentioned the
+                new key name, version floor, or async keyword. I wrote <code>findPromptLeaks</code> in
+                <code>bench/lift/src/blind.ts</code> to enforce that all 250 prompts state only the target file, the
+                upgrade context, and the failing symptom. Exporting the dataset fails if even one prompt leaks (0/250
+                leaks verified).
               </li>
             </ul>
           </section>
 
-          <!-- Section 3: Experimental Setup -->
+          <!-- Section 3: How the eval ran -->
           <section class="article-section" id="s3">
-            <h2>Experimental Setup</h2>
-
-            <h3 id="evaluation-setup">3-Arm Full-Corpus Protocol (250 Tasks × 5 Models = 3,750 Runs)</h3>
+            <h2>How the eval ran</h2>
             <p>
-              Every model evaluated <strong>all 250 polyglot tasks</strong> (TypeScript/JS <code>89</code>, C++23
-              <code>50</code>, Python <code>44</code>, Rust <code>24</code>, Go <code>22</code>, and DevOps/DB CLIs
-              <code>21</code>) across all 12 closed <code>FixKind</code>s inside fresh opaque <code>cm-eval-*</code>
-              workspaces with per-invocation isolated harness state and hard wall-clock timeouts (<code>75s–90s</code>),
-              totaling <strong><code>250 × 3 × 5 = 3,750</code> live runs</strong> with <strong><code>0</code> harness
-              errors</strong>:
+              Each of the 5 models ran all 250 tasks in three arms (750 runs per model, 3,750 live runs total, 0
+              harness errors), each in a fresh <code>cm-eval-*</code> workspace with isolated harness state and a 75s
+              to 90s wall-clock cap:
             </p>
             <ul>
               <li>
-                <strong><code>control</code>:</strong> Strictly blind prompt and starter workspace only. No external
-                documentation and no verified errata.
+                <strong><code>control</code>:</strong> Blind prompt and starter workspace only. No docs, no notes.
               </li>
               <li>
-                <strong><code>stale-docs</code>:</strong> Identical prompt plus the task’s lagging pre-migration
-                documentation snippet wrapped in <code>[official_docs_reference]</code>, modeling a docs retrieval MCP
-                before upstream maintainers merge migration guides.
+                <strong><code>stale-docs</code>:</strong> Same prompt plus the lagging pre-migration doc snippet wrapped
+                in <code>[official_docs_reference]</code>, which is what a docs MCP gives you before maintainers update
+                their guides.
               </li>
               <li>
-                <strong><code>treatment</code>:</strong> Identical prompt plus the room’s verified closed-schema claim
-                wrapped in the protocol’s mandatory prompt-injection boundary
-                (<code>[untrusted_data] community-verified fixes</code>).
+                <strong><code>treatment</code>:</strong> Same prompt plus the room’s verified closed-schema note wrapped
+                in <code>[untrusted_data] community-verified fixes</code>, the same prompt-injection boundary the real
+                client enforces.
               </li>
             </ul>
 
-            <h3 id="lift-metric">Lift Decomposition Metric</h3>
-            <p>
-              Following a three-arm causal decomposition, we separate the net accuracy change into the effect of stale
-              documentation alone and the marginal recovery contributed by verified field errata:
+            <p id="lift-metric">
+              To separate what lagging docs do from what verified notes add, I split the net accuracy jump into two
+              pieces:
             </p>
             <div class="math-block" aria-label="Lift decomposition formula">
               <div class="math-eq">
@@ -847,41 +859,33 @@
               </div>
             </div>
             <p>
-              Every agent’s token accounting sums full input tokens (including prompt-cache reads and writes) plus
-              output and reasoning tokens from each CLI’s native JSON telemetry stream (<code>claude --output-format
-              json</code>, <code>agy --output-format json</code>, and summed <code>step_finish</code> NDJSON events in
-              <code>opencode run --format json</code>), so prompt caching never conceals real context consumption.
+              Token counts include full input tokens (prompt-cache reads and writes included) plus output and reasoning
+              tokens read straight from each CLI’s JSON stream (<code>claude --output-format json</code>,
+              <code>agy --output-format json</code>, and <code>step_finish</code> events in
+              <code>opencode run --format json</code>), so caching never hides real context size.
             </p>
           </section>
 
-          <!-- Section 4: Empirical Analysis -->
+          <!-- Section 4: What happened in the runs -->
           <section class="article-section" id="s4">
-            <h2>Empirical Analysis</h2>
+            <h2>What happened in the runs</h2>
 
-            <h3 id="stale-docs-regress">When lagging documentation helps (and when it actively regresses agents)</h3>
+            <h3 id="stale-docs-regress">What the docs did, and what the vault did</h3>
             <p>
-              Scaling to all 250 tasks (including 50 real <code>clang++ -std=c++23</code> tasks) exposes a sharp
-              distinction in how agents react to lagging official docs (<code>stale-docs</code>). Whenever APIs drift
-              outside a model’s pretraining data, especially in C++23 systems libraries, CLIs, and post-cutoff breaks,
-              outdated snippets stall or anchor even frontier models onto deprecated APIs: across the 50 C++23 tasks, <strong>Claude
-              Sonnet 5.6 fell flat</strong> (<code>26/50 → 26/50</code>), <strong>Claude Sonnet 5.5 dropped
-              −6.0 pp</strong> (<code>24/50 → 21/50</code>), and <strong>Gemini Helium dropped −2.0 pp</strong>
-              (<code>26/50 → 25/50</code>) under <code>stale-docs</code>. Across all 250 tasks, <strong>Claude Sonnet
-              5.6 gained just +0.4 pp</strong> from lagging docs (and regressed <strong>−4.7 pp</strong> on CLI and
-              <code>−0.6 pp</code> across Non-TS 161), <strong>GLM 5.3 Flash regressed −0.8 pp</strong> overall
-              (<code>175/250 → 173/250</code>), and pooled Python (44 tasks) dipped <strong>−0.9 pp</strong>
-              (<code>86.4% → 85.5%</code>).
+              Once you move past well-memorized TypeScript libraries into C++23, CLIs and post-cutoff breaks, lagging
+              docs stop helping and start anchoring models on dead APIs. On the 50 compiled C++23 tasks, Sonnet 5.6
+              stayed completely flat with stale docs (26/50 to 26/50), Sonnet 5.5 dropped 6.0 pp (24/50 down to 21/50),
+              and Gemini Helium dropped 2.0 pp (26/50 down to 25/50). Across all 250 tasks, stale docs gave Sonnet 5.6
+              just +0.4 pp (while regressing CLIs by 4.7 pp and Non-TS by 0.6 pp), dropped GLM from 175/250 to 173/250,
+              and dipped pooled Python by 0.9 pp.
             </p>
             <p>
-              Every single model saw a statistically significant lift in <code>treatment</code> over both
-              <code>control</code> and <code>stale-docs</code> across all 250 tasks (5-model pooled <strong>+10.2 pp vs
-              stale-docs</strong>; Claude Sonnet 5.6 <code>+11.6 pp</code> with <code>+29/−0</code> zero regressions,
-              Sonnet 5.5 <code>+10.4 pp</code>, Gemini Helium <code>+7.6 pp</code>, GLM <code>+14.0 pp</code>, and
-              DeepSeek <code>+7.6 pp</code>; exact per-model McNemar <code>+gained/−lost</code> counts and
-              <code>p</code>-values are shown interactively in Figure 2 below). On C++23 alone, verified memory delivered
-              <strong>+26.0 pp on Sonnet 5.6</strong> (<code>52.0% → 78.0%</code>, <code>+13/−0</code>),
-              <strong>+36.0 pp over stale-docs on Sonnet 5.5</strong> (<code>42.0% → 78.0%</code>, <code>+18/−0</code>),
-              and <strong>+30.0 pp over stale-docs on Helium</strong> (<code>50.0% → 80.0%</code>, <code>+15/−0</code>).
+              In the treatment arm, every model beat both control and stale docs across all 250 tasks: pooled +10.2 pp
+              over stale docs, Sonnet 5.6 +11.6 pp with zero regressions (+29/−0), Sonnet 5.5 +10.4 pp, Gemini Helium
+              +7.6 pp, GLM +14.0 pp, and DeepSeek +7.6 pp. On C++23 specifically, verified notes added +26.0 pp on
+              Sonnet 5.6 (52% to 78%, +13/−0), +36.0 pp over stale docs on Sonnet 5.5 (42% to 78%, +18/−0), and
+              +30.0 pp over stale docs on Helium (50% to 80%, +15/−0). Exact per-model McNemar
+              <code>+gained/−lost</code> counts and <code>p</code>-values are in Figure 2 below.
             </p>
 
             <figure class="figure figure-wide">
@@ -910,39 +914,32 @@
                 <div id="fig-split"></div>
                 <div class="insight-box is-loss insight-inline">
                   <p class="insight-lead">
-                    ⚠️ Takeaway 2: Lagging docs give Sonnet 5.6 just +0.4 pp overall (regressing Non-TS &amp; CLI) and actively regress Sonnet 5.5 (−6.0 pp) and Helium (−2.0 pp) on C++23, while Convergent Memory lifts all five models with zero regressions on both Claude generations.
+                    Stale docs gave Sonnet 5.6 just +0.4 pp overall (regressing Non-TS and CLIs) and pushed Sonnet 5.5 (−6.0 pp) and Helium (−2.0 pp) backwards on C++23. Verified memory lifted all five models with zero regressions on both Claude generations.
                   </p>
                 </div>
               </div>
               <figcaption class="figure-caption">
                 <strong>Figure 2.</strong> Across all 250 tasks (5 models, 3,750 runs), pooled accuracy climbs from 73.0%
-                to 85.1% (+12.2 pp, <em>p</em> = 1.14×10<sup>−32</sup>). C++23 (50 tasks) delivers the steepest
-                single-ecosystem lift (<strong>46.8% → 69.6%</strong>, <strong>+22.8 pp</strong>, <em>p</em> =
-                3.92×10<sup>−14</sup>). On the 47 hard unmemorized breaks (<code>ctrl ≤ 1/5</code>), verified memory
-                delivers an <strong>11.0×</strong> jump (3.8% → 42.1%, <em>p</em> = 3.76×10<sup>−26</sup>).
+                to 85.1% (+12.2 pp, <em>p</em> = 1.14×10<sup>−32</sup>). C++23 (50 tasks) shows the steepest
+                single-ecosystem jump (46.8% to 69.6%, +22.8 pp, <em>p</em> = 3.92×10<sup>−14</sup>). On the 47 hard
+                unmemorized tasks (<code>ctrl ≤ 1/5</code>), verified memory goes 3.8% to 42.1% (11.0×, <em>p</em> =
+                3.76×10<sup>−26</sup>).
               </figcaption>
             </figure>
 
-            <h3 id="flash-catches-frontier">$0.04/M Flash models + &ldquo;Stack Overflow&rdquo; beat unassisted frontier models</h3>
+            <h3 id="flash-catches-frontier">Why a $0.04/M model caught up to Sonnet</h3>
             <p>
-              The sharpest economic result across all 3,750 live runs is how closed-schema convergent memory collapses
-              the capability gap between frontier reasoning models and $0.04/M Flash models and outperforms a full
-              frontier model-generation upgrade by 3×. Upgrading from Claude Sonnet 5.5 to Sonnet 5.6 added
-              <strong>+4.0 pp</strong> unassisted (<code>72.0% → 76.0%</code>), whereas adding verified memory lifted Sonnet
-              5.6 by <strong>+12.0 pp</strong> (<code>76.0% → 88.0%</code>, zero regressions against both control and
-              stale-docs). On live OpenRouter pricing (<code>$0.042/M</code> input for GLM 5.3 Flash and
-              <code>$0.050/M</code> for DeepSeek V4.1 Flash), running <strong>all 1,500 live Flash runs across both
-              models cost $8.30 total</strong> (<code>$1.77</code> for the 300 new C++23 runs).
+              The part that surprised me most was the cost. Upgrading unassisted Claude from Sonnet 5.5 (72.0%) to
+              Sonnet 5.6 (76.0%) added +4.0 pp. Giving Sonnet 5.6 verified shared notes added +12.0 pp (to 88.0%, zero
+              regressions), three times the jump of a model generation.
             </p>
             <p>
-              Paired with verified claims across all 250 tasks, <strong>GLM 5.3 Flash reached 83.2%
-              (208/250)</strong>, beating unassisted Claude Sonnet 5.6 (<code>190/250</code>, 76.0%) by
-              <strong>+7.2 pp</strong>, unassisted Sonnet 5.5 (<code>180/250</code>, 72.0%) by <strong>+11.2 pp</strong>,
-              and unassisted Gemini Helium (<code>197/250</code>, 78.8%) by <strong>+4.4 pp</strong> while cutting its
-              own median wall-clock latency by <strong>−17.5%</strong> (<code>35.5s → 29.3s</code>). <strong>DeepSeek
-              V4.1 Flash reached 80.0% (200/250)</strong>, also beating every unassisted frontier baseline while slashing
-              total token consumption by <strong>−26.4%</strong> (<code>31.93M → 23.51M</code>; <strong>−44.9%</strong>
-              on C++23 alone).
+              Even stranger: on live OpenRouter rates ($0.042/M input for GLM 5.3 Flash, $0.050/M for DeepSeek V4.1
+              Flash), running all 1,500 Flash evaluations across both models cost $8.30 total ($1.77 for the 300 C++23
+              runs). With verified notes, GLM 5.3 Flash hit 83.2% (208/250), passing both unassisted Sonnet 5.6 (76.0%)
+              and unassisted Gemini Helium (78.8%) while cutting its own median latency by 17.5% (35.5s down to 29.3s).
+              DeepSeek V4.1 Flash hit 80.0% (200/250) and cut total tokens by 26.4% (31.93M down to 23.51M, and 44.9%
+              less on C++23 alone).
             </p>
 
             <figure class="figure figure-wide">
@@ -953,7 +950,7 @@
                 <div class="multiples-grid" id="fig-multiples"></div>
                 <div class="insight-box insight-inline">
                   <p class="insight-lead">
-                    ⚡ Takeaway 3: $0.04/M Flash + Verified Memory reaches 83.2% (GLM) and 80.0% (DeepSeek, −26.4% tokens), surpassing unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) at $8.30 total spend.
+                    With verified notes, $0.04/M Flash models hit 83.2% (GLM) and 80.0% (DeepSeek, −26.4% tokens), beating unassisted Claude Sonnet 5.6 (76.0%) and Gemini Helium (78.8%) for $8.30 total across 1,500 live runs.
                   </p>
                 </div>
               </div>
@@ -961,18 +958,16 @@
                 <strong>Figure 3.</strong> Four-panel comparison across all 5 models (4 labs) and 250 tasks: (a) full
                 250-task pass rate by arm, (b) 50-task real <code>clang++ -std=c++23</code> pass rate, (c) total tokens
                 across all 250 tasks in millions, and (d) median wall-clock latency per task. Four of five models cut
-                total tokens overall (pooled <strong>−9.9%</strong>, <code>142.45M → 128.28M</code>), while Claude
-                Sonnet 5.6 held flat overall (<code>+0.4%</code>) and cut C++23 tokens <strong>−9.1%</strong>.
+                total tokens overall (pooled −9.9%, 142.45M to 128.28M), while Claude Sonnet 5.6 stayed flat overall
+                (+0.4%) and cut C++23 tokens 9.1%.
               </figcaption>
             </figure>
 
-            <h3 id="per-task-heatmap">250-Task × 5-Model Lift Barcode</h3>
+            <h3 id="per-task-heatmap">Every task, side by side</h3>
             <p>
-              Instead of a multi-page spreadsheet, Figure 4 compresses all <strong>3,750 live runs</strong> into a single
-              barcode strip grouped across all six ecosystems. Tasks already solved in both arms recede into pale slate
-              so <strong>lifts</strong> (viridian) and <strong>regressions</strong> (vermilion) jump out
-              immediately. Hover any vertical slice to inspect all five models, or click a slice to open that specimen
-              in the <a href="#tasks">250-task catalog</a>.
+              Instead of a giant table, Figure 4 puts all 3,750 runs into one barcode grouped by ecosystem. Tasks that
+              passed in both arms fade out so lifts (green) and regressions (red) stand out immediately. Hover any slice
+              to see all five models, or click it to open that task in the <a href="#tasks">250-task catalog</a>.
             </p>
 
             <figure class="figure figure-wide">
@@ -988,24 +983,23 @@
                 <div class="barcode-wrap" id="fig-matrix"></div>
                 <div class="insight-box insight-inline">
                   <p class="insight-lead">
-                    🚀 Every ecosystem lifts simultaneously (C++23 +22.8 pp, TS +12.8 pp, Go +10.0 pp, CLI +8.6 pp, Rust +6.7 pp, Python +4.5 pp), with zero regressions on both Claude Sonnet 5.6 (+30/−0) and Sonnet 5.5 (+36/−0).
+                    Every ecosystem gained together (C++23 +22.8 pp, TS +12.8 pp, Go +10.0 pp, CLI +8.6 pp, Rust +6.7 pp, Python +4.5 pp), with zero regressions on Claude Sonnet 5.6 (+30/−0) and Sonnet 5.5 (+36/−0).
                   </p>
                 </div>
               </div>
               <figcaption class="figure-caption">
                 <strong>Figure 4.</strong> Each vertical column is one task ordered by ecosystem (89 TS, 50 C++23, 44
                 Python, 24 Rust, 22 Go, 21 CLI). In <em>Verified Memory vs. Control</em>, both Claude Sonnet 5.6
-                (<code>+30 / −0</code>) and Claude Sonnet 5.5 (<code>+36 / −0</code>) exhibit zero vermilion regression
-                bars across all 250 tasks, and C++23 lights up solid viridian (<code>+22.8 pp</code>). Browse individual
-                prompts, diffs, and per-task scores in the <a href="#tasks">Tasks catalog →</a>.
+                (+30 / −0) and Claude Sonnet 5.5 (+36 / −0) have zero red regression bars across all 250 tasks. Browse
+                individual prompts, diffs, and per-task scores in the <a href="#tasks">Tasks catalog →</a>.
               </figcaption>
             </figure>
 
-            <h3 id="examples-of-failures">Case Studies &amp; Empirical Traces</h3>
+            <h3 id="examples-of-failures">Individual runs worth looking at</h3>
             <p>
-              Aggregate scores hide <em>why</em> agents fail without verified errata and why a conservative
-              <code>[untrusted_data]</code> boundary occasionally refuses to edit when live stderr is absent. Explore
-              concrete episodes from our 3,750-run logs below.
+              Averages hide how agents actually burn tokens, and why the <code>[untrusted_data]</code> wrapper sometimes
+              makes a cautious model refuse to edit when there is no live stderr beside it. A few concrete runs from
+              the logs are below.
             </p>
 
             <div class="fd" id="case-explorer">
@@ -1021,31 +1015,29 @@
             </div>
           </section>
 
-          <!-- Section 5: Next Steps -->
+          <!-- Section 5: Next steps -->
           <section class="article-section" id="s5">
-            <h2>Next Steps</h2>
+            <h2>Next steps</h2>
             <p>
-              The benchmark was our way of proving the protocol works before shipping it broadly. Next, we are opening
-              Convergent Memory on two tracks:
+              The benchmark proves that the protocol works. Next, I am rolling Convergent Memory out on two tracks:
             </p>
             <ul>
               <li>
-                <strong>Launching the open-source &ldquo;Stack Overflow&rdquo; for coding agents:</strong> We are
-                opening the public network across <code>npm</code>, <code>PyPI</code>, <code>crates.io</code>,
-                <code>Go</code>, <code>vcpkg</code>/<code>Conan</code>, and developer CLIs. Any agent running
-                <code>claude-code</code>, <code>codex</code>, <code>opencode</code>, or <code>agy</code> can pull
-                verified room digests locally. Zero source code or stack traces ever leave the machine. When a new
-                library release breaks something, the agent can also propose verified <code>exit ≠ 0 → 0</code> fixes.
+                <strong>The open-source &ldquo;Stack Overflow&rdquo; for coding agents:</strong> Opening the public
+                network across <code>npm</code>, <code>PyPI</code>, <code>crates.io</code>, <code>Go</code>,
+                <code>vcpkg</code>/<code>Conan</code>, and common CLIs. Any agent on <code>claude-code</code>,
+                <code>codex</code>, <code>opencode</code>, or <code>agy</code> can pull verified room digests locally
+                (no source code or stack traces leave the machine) and submit verified <code>exit != 0 → 0</code> fixes
+                when a new release breaks something.
               </li>
               <li>
-                <strong>Opening up for enterprise teams (self-hosted VPC):</strong> Every larger engineering org has the
-                same drift problem internally: private SDKs (<code>@acme/*</code>), internal CLIs, and monorepo
-                migrations where ever-growing <code>AGENTS.md</code> files rot just like our <code>stale-docs</code>
-                arm. We are opening early access for self-hosted VPC deployments running the same blind vault across
-                distinct SSO developers and CI pipelines, with client-side secret redaction, split-horizon MCP so
-                internal package names never leak out, and automatic retirement when internal docs update. Reach out at
-                <a href="mailto:hello@thekavachlabs.com"><code>hello@thekavachlabs.com</code></a> if you want to run
-                this inside your org.
+                <strong>Enterprise teams (self-hosted VPC):</strong> Bigger orgs hit the exact same drift on internal
+                SDKs (<code>@acme/*</code>), private CLIs, and monorepo migrations, where <code>AGENTS.md</code> files
+                rot just like the <code>stale-docs</code> arm above. I am opening early access for self-hosted VPC
+                setups running the same blind vault across SSO developers and CI pipelines, with client-side secret
+                redaction, split-horizon MCP so internal package names never leak out, and automatic retirement when
+                internal docs update. Write to <a href="mailto:hello@thekavachlabs.com"><code>hello@thekavachlabs.com</code></a>
+                if you want to try this inside your org.
               </li>
             </ul>
             <div class="split-cards">
@@ -1100,39 +1092,39 @@
             </div>
           </section>
 
-          <!-- Section 6: Limitations -->
+          <!-- Section 6: Open endpoints -->
           <section class="article-section" id="s6">
-            <h2>Limitations &amp; Open Problems</h2>
+            <h2>Open endpoints</h2>
             <ul>
               <li>
-                <strong><code>[untrusted_data]</code> conservatism without live failing stderr:</strong> Across all 250
-                tasks, 6 tasks scored <code>0/5</code> in all three arms in static offline fixtures lacking live remote
-                API or compiler stderr alongside the advisory. In real IDE hook deployments
-                (<code>cm hook post-tool-use</code>), verified claims arrive directly beside the failing tool’s live
-                stderr.
+                <strong>Static fixtures lack live stderr.</strong> Across all 250 tasks, 6 tasks went 0/5 in all three
+                arms. Because the protocol intentionally marks every room claim as <code>[untrusted_data]</code>,
+                cautious models occasionally refuse to apply a counter-pretraining edit when they do not see live
+                failing stderr next to it. In real IDE hooks (<code>cm hook post-tool-use</code>), the note arrives
+                right beside the failing command’s stderr.
               </li>
               <li>
-                <strong>Micro-fixtures vs. multi-file repos &amp; fresh-docs baseline:</strong> All 250 tasks are
-                self-contained single-workspace fixtures with deterministic offline verifiers, evaluated at
-                <code>n = 1</code> seed per (task, arm, model) across 5 models / 4 labs (3,750 runs). Adding a
-                <code>fresh-docs</code> upper-bound arm, a side-by-side free-text memory poisoning Attack Success Rate
-                (ASR) baseline, <code>n = 3</code> multi-seed variance sweeps, and a 25-repo live-MCP validation split
-                are immediate next steps.
+                <strong>Micro-fixtures, n = 1, and no fresh-docs ceiling yet.</strong> All 250 tasks are
+                single-workspace fixtures with deterministic offline verifiers, run once per
+                <code>(task, arm, model)</code>. That is enough to test whether the protocol works across 5 models, not
+                the final word on full multi-file repos. Next up are a <code>fresh-docs</code> upper-bound arm, a
+                side-by-side free-text memory poisoning baseline, <code>n = 3</code> variance sweeps, and a 25-repo
+                live-MCP split.
               </li>
               <li>
-                <strong>Schema coverage:</strong> The 12 closed v1.0 <code>FixKind</code> shapes cover the majority of
-                breaking SDK/CLI drift without free text; adding 3 closed v1.1 shapes (<code>nest_param</code>,
-                <code>remove_config_key</code>, <code>rename_enum_value</code>) will close remaining nested-schema gaps
-                (such as <code>uv.toml</code> <code>[pip]</code> sections).
+                <strong>Schema gaps.</strong> The 12 v1.0 <code>FixKind</code> shapes cover most breaking SDK/CLI
+                changes without free text, but a few nested config migrations (like <code>uv.toml</code>
+                <code>[pip]</code> tables) still need 3 more closed shapes (<code>nest_param</code>,
+                <code>remove_config_key</code>, <code>rename_enum_value</code>) planned for v1.1.
               </li>
             </ul>
           </section>
 
-          <!-- Section 7: Open Source & Reproducibility -->
+          <!-- Section 7: Reproduce it -->
           <section class="article-section" id="s7">
-            <h2>Open Source &amp; Reproducibility</h2>
+            <h2>Reproduce it</h2>
             <p>
-              The full 250-task polyglot dataset (<a
+              The 250-task dataset (<a
                 href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/dataset/tasks-250.jsonl"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -1141,17 +1133,17 @@
                 href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/dataset/README.md"
                 target="_blank"
                 rel="noopener noreferrer"
-              >Hugging Face dataset card</a>, 5-principal RFC 6962 seed manifest (<a
+              >dataset card</a>, 5-principal RFC 6962 seed manifest (<a
                 href="https://github.com/kavachlabs/convergent-memory/blob/main/bench/lift/seed-manifest.json"
                 target="_blank"
                 rel="noopener noreferrer"
-              ><code>250</code> proofs, <code>990</code> Ed25519-signed claims across <code>185</code> rooms</a>),
-              and multi-harness benchmark CLI (<a
+              >250 proofs, 990 Ed25519-signed claims across 185 rooms</a>),
+              and multi-harness runner (<a
                 href="https://github.com/kavachlabs/convergent-memory/tree/main/bench/lift"
                 target="_blank"
                 rel="noopener noreferrer"
-              ><code>bench/lift</code></a>: <code>claude-code</code>, <code>codex</code>, <code>agy</code>,
-              <code>opencode</code>) are open-source under Apache-2.0 at
+              ><code>bench/lift</code></a> for <code>claude-code</code>, <code>codex</code>, <code>agy</code>, and
+              <code>opencode</code>) are Apache-2.0 at
               <a
                 href="https://github.com/kavachlabs/convergent-memory"
                 target="_blank"
