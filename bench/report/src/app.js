@@ -1201,7 +1201,7 @@
         "font-weight": 600,
         "letter-spacing": "0.06em",
         fill: "#8c93a0",
-        text: "KAVACHLABS · BLINDFOLD",
+        text: "KAVACHLABS · CONVERGENT MEMORY",
       }),
     );
 
